@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VectoRise — проживи профессию</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F7F1E6;
+  --milk:#FFFCF6;
+  --sand:#EAE0C9;
+  --sage:#8FA07E;
+  --sage-deep:#5C6B4F;
+  --sky:#D8E5E7;
+  --sky-deep:#7FA0A6;
+  --terracotta:#C1694A;
+  --terracotta-deep:#A2503A;
+  --ink:#332E26;
+  --ink-soft:#6B6255;
+  --ink-faint:#9A9184;
+  --line:rgba(51,46,38,0.10);
+  --shadow-soft: 0 20px 50px -25px rgba(90,70,40,0.35);
+  --shadow-card: 0 10px 30px -18px rgba(90,70,40,0.28);
+  --radius-xl: 32px;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%;}
+body{
+  font-family:'Inter', sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+.serif{font-family:'Fraunces', serif;}
+.mono{font-family:'IBM Plex Mono', monospace; letter-spacing:0.04em;}
+#app{position:relative; min-height:100vh; width:100%;}
+.screen{
+  min-height:100vh;
+  width:100%;
+  display:none;
+  position:relative;
+  opacity:0;
+  transform:translateY(14px);
+  transition:opacity .5s ease, transform .5s ease;
+}
+.screen.active{display:block; opacity:1; transform:translateY(0);}
+.wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+button{font-family:inherit; cursor:pointer; border:none; background:none;}
+a{color:inherit;}
+
+/* ---------- shared nav ---------- */
+.topbar{
+  position:sticky; top:0; z-index:40;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:22px 32px;
+  backdrop-filter:blur(10px);
+  background:rgba(247,241,230,0.72);
+}
+.brand{
+  font-family:'Fraunces', serif; font-weight:600; font-size:20px;
+  letter-spacing:0.01em; display:flex; align-items:center; gap:10px;
+}
+.brand .dot{width:9px; height:9px; border-radius:50%; background:var(--terracotta); display:inline-block;}
+.back-btn{
+  display:flex; align-items:center; gap:8px;
+  font-size:14px; color:var(--ink-soft); font-weight:500;
+  padding:9px 16px; border-radius:999px; border:1px solid var(--line);
+  transition:all .2s ease; background:var(--milk);
+}
+.back-btn:hover{border-color:var(--sage); color:var(--sage-deep); transform:translateX(-2px);}
+.progress-pill{
+  font-size:12px; color:var(--ink-faint); font-family:'IBM Plex Mono', monospace;
+  letter-spacing:0.06em; text-transform:uppercase;
+}
+
+/* ---------- landing ---------- */
+.hero{
+  padding:88px 32px 60px; text-align:center; position:relative;
+}
+.hero-eyebrow{
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:13px; letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--sage-deep); font-weight:600; margin-bottom:28px;
+  background:rgba(143,160,126,0.14); padding:8px 18px; border-radius:999px;
+}
+.hero h1{
+  font-family:'Fraunces', serif; font-weight:600;
+  font-size:clamp(44px, 7vw, 84px); line-height:1.02; letter-spacing:-0.01em;
+  max-width:920px; margin:0 auto 26px;
+}
+.hero h1 em{font-style:italic; color:var(--terracotta); font-weight:500;}
+.hero p{
+  font-size:19px; color:var(--ink-soft); max-width:560px; margin:0 auto 44px; line-height:1.6;
+}
+.cta-row{display:flex; gap:16px; justify-content:center; flex-wrap:wrap;}
+.btn-primary{
+  background:var(--ink); color:var(--milk); padding:17px 34px; border-radius:999px;
+  font-size:15px; font-weight:600; transition:all .25s ease; box-shadow:var(--shadow-card);
+}
+.btn-primary:hover{background:var(--terracotta-deep); transform:translateY(-2px);}
+.btn-ghost{
+  padding:17px 30px; border-radius:999px; font-size:15px; font-weight:600;
+  border:1.5px solid var(--line); color:var(--ink); transition:all .25s ease;
+}
+.btn-ghost:hover{border-color:var(--ink); background:var(--milk);}
+
+.hero-scene{
+  max-width:980px; margin:64px auto 0; position:relative; height:340px;
+}
+.scene-card{
+  position:absolute; border-radius:var(--radius-lg); box-shadow:var(--shadow-soft);
+  display:flex; align-items:flex-end; padding:22px; font-family:'Fraunces', serif;
+  overflow:hidden;
+}
+.sc1{width:230px; height:290px; left:6%; top:20px; background:linear-gradient(160deg,#EFE3C8,#DED0AC); transform:rotate(-6deg);}
+.sc2{width:250px; height:310px; left:50%; top:0; margin-left:-125px; background:linear-gradient(160deg,#DCE8DE,#B9CDB2); z-index:3;}
+.sc3{width:230px; height:290px; right:6%; top:20px; background:linear-gradient(160deg,#E0E9EA,#BFD3D6); transform:rotate(6deg);}
+.scene-tag{font-size:14px; color:rgba(51,46,38,0.75); font-weight:500;}
+
+.how-section{padding:100px 32px 60px; background:var(--milk); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+.how-head{text-align:center; max-width:640px; margin:0 auto 64px;}
+.how-head .kicker{font-size:13px; letter-spacing:0.14em; text-transform:uppercase; color:var(--terracotta); font-weight:700; margin-bottom:14px;}
+.how-head h2{font-family:'Fraunces', serif; font-size:clamp(30px,4vw,42px); font-weight:500; line-height:1.15;}
+.how-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:28px; max-width:1080px; margin:0 auto;}
+.how-card{background:var(--cream); border-radius:var(--radius-lg); padding:34px 28px; border:1px solid var(--line);}
+.how-num{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ink-faint); margin-bottom:18px;}
+.how-card h3{font-family:'Fraunces', serif; font-size:22px; font-weight:600; margin-bottom:12px;}
+.how-card p{font-size:15px; color:var(--ink-soft); line-height:1.6;}
+
+/* ---------- character select ---------- */
+.center-screen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:100px 32px 60px;}
+.select-inner{max-width:760px; width:100%; text-align:center;}
+.step-title{font-family:'Fraunces', serif; font-size:clamp(30px,4.5vw,44px); font-weight:500; margin-bottom:14px;}
+.step-sub{color:var(--ink-soft); font-size:16px; margin-bottom:52px;}
+.char-grid{display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-bottom:12px;}
+.char-card{
+  border-radius:var(--radius-xl); padding:38px 24px 30px; cursor:pointer;
+  border:2px solid transparent; background:var(--milk); box-shadow:var(--shadow-card);
+  transition:all .25s ease; position:relative;
+}
+.char-card:hover{transform:translateY(-6px);}
+.char-card.selected{border-color:var(--terracotta); background:#FFF8EF;}
+.avatar-circle{
+  width:150px; height:150px; border-radius:50%; margin:0 auto 22px;
+  display:flex; align-items:center; justify-content:center; position:relative;
+  box-shadow:inset 0 0 0 1px rgba(51,46,38,0.06);
+  overflow:hidden;
+}
+.char-card h3{font-family:'Fraunces', serif; font-size:22px; font-weight:600; margin-bottom:6px;}
+.char-card p{color:var(--ink-soft); font-size:14px;}
+
+.name-input-wrap{max-width:420px; margin:0 auto;}
+.name-input{
+  width:100%; padding:18px 22px; border-radius:999px; border:1.5px solid var(--line);
+  font-size:17px; font-family:'Fraunces', serif; text-align:center; background:var(--milk);
+  outline:none; transition:border-color .2s ease;
+}
+.name-input:focus{border-color:var(--sage);}
+
+/* ---------- narrator / guide widget ---------- */
+.narrator-bar{
+  display:flex; align-items:center; gap:16px; max-width:600px; margin:0 auto 44px;
+  background:var(--milk); border-radius:999px; padding:10px 26px 10px 10px;
+  box-shadow:var(--shadow-card); text-align:left;
+}
+.narrator-avatar-mini{width:58px; height:58px; border-radius:50%; flex-shrink:0; overflow:hidden; box-shadow:inset 0 0 0 1px rgba(51,46,38,0.06);}
+.narrator-avatar-mini svg{width:100%; height:100%; display:block;}
+.narrator-text{font-size:14px; color:var(--ink-soft); line-height:1.5;}
+.narrator-text b{color:var(--ink); font-family:'Fraunces',serif; font-weight:600;}
+.narrator-float{
+  position:absolute; top:26px; left:26px; z-index:6;
+  display:flex; align-items:center; gap:10px;
+}
+.narrator-toggle-avatar{
+  width:52px; height:52px; border-radius:50%; overflow:hidden; cursor:pointer;
+  box-shadow:var(--shadow-card); border:2px solid var(--milk); transition:transform .2s ease;
+  flex-shrink:0;
+}
+.narrator-toggle-avatar:hover{transform:scale(1.06);}
+.narrator-toggle-avatar svg{width:100%; height:100%; display:block;}
+.narrator-bubble{
+  max-width:230px; background:var(--milk); border:1px solid var(--line); border-radius:var(--radius-md);
+  padding:12px 15px; font-size:13px; line-height:1.5; color:var(--ink-soft); box-shadow:var(--shadow-card);
+  opacity:0; transform:translateY(-6px) scale(0.97); pointer-events:none; transition:all .2s ease; position:relative;
+}
+.narrator-bubble.show{opacity:1; transform:translateY(0) scale(1); pointer-events:auto;}
+.narrator-bubble:before{
+  content:""; position:absolute; left:-6px; top:20px; width:12px; height:12px; background:var(--milk);
+  border-left:1px solid var(--line); border-bottom:1px solid var(--line); transform:rotate(45deg);
+}
+.card-narrator{
+  display:flex; align-items:center; gap:14px; justify-content:center; margin-top:22px;
+}
+.card-narrator .narrator-avatar-mini{width:46px; height:46px;}
+.card-narrator span{font-size:14px; color:var(--ink-soft); max-width:420px; text-align:left; line-height:1.5;}
+
+/* ---------- city ---------- */
+.city-head{padding:56px 32px 10px; text-align:center;}
+.city-head .kicker{font-size:13px; letter-spacing:0.14em; text-transform:uppercase; color:var(--sage-deep); font-weight:700; margin-bottom:14px;}
+.city-head h2{font-family:'Fraunces', serif; font-size:clamp(30px,4.5vw,46px); font-weight:500; margin-bottom:12px;}
+.city-head p{color:var(--ink-soft); font-size:16px; max-width:520px; margin:0 auto;}
+.city-grid{
+  max-width:1180px; margin:56px auto 100px; padding:0 32px;
+  display:grid; grid-template-columns:repeat(4,1fr); gap:22px;
+}
+.building{
+  border-radius:var(--radius-lg); padding:26px 22px; min-height:210px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  box-shadow:var(--shadow-card); position:relative; overflow:hidden;
+  transition:transform .25s ease, box-shadow .25s ease; cursor:pointer;
+}
+.building:nth-child(6n+1){transform:translateY(0);}
+.building:nth-child(6n+2){transform:translateY(18px);}
+.building:nth-child(6n+3){transform:translateY(-6px);}
+.building:nth-child(6n+4){transform:translateY(10px);}
+.building:hover{box-shadow:var(--shadow-soft);}
+.building:hover .b-icon{transform:scale(1.08) rotate(-3deg);}
+.b-icon{width:52px; height:52px; transition:transform .3s ease;}
+.b-name{font-family:'Fraunces', serif; font-size:19px; font-weight:600; margin-top:16px;}
+.b-tag{font-size:12.5px; margin-top:6px; font-weight:600; letter-spacing:0.03em;}
+.b-tag.play{color:var(--sage-deep);}
+.b-tag.soon{color:var(--ink-faint);}
+.b-arrow{position:absolute; top:24px; right:22px; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,0.55); display:flex; align-items:center; justify-content:center; font-size:14px;}
+
+/* ---------- simulation ---------- */
+.sim-screen{min-height:100vh; display:flex; flex-direction:column;}
+.day-arc-wrap{padding:36px 32px 8px; text-align:center;}
+.day-arc-svg{width:100%; max-width:560px; height:110px;}
+.stage-badge{font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:0.08em; color:var(--ink-faint); text-transform:uppercase; margin-top:2px;}
+.sim-body{flex:1; display:flex; align-items:center; justify-content:center; padding:20px 32px 70px;}
+.sim-card{
+  max-width:700px; width:100%; background:var(--milk); border-radius:var(--radius-xl);
+  padding:52px 48px; box-shadow:var(--shadow-soft); position:relative; overflow:hidden;
+}
+.sim-time{font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--terracotta); font-weight:600; margin-bottom:16px; letter-spacing:0.06em;}
+.sim-stage-title{font-family:'Fraunces', serif; font-size:30px; font-weight:600; margin-bottom:20px; line-height:1.2;}
+.sim-narrative{font-size:17px; line-height:1.75; color:var(--ink); margin-bottom:36px;}
+.choice-list{display:flex; flex-direction:column; gap:14px;}
+.choice-btn{
+  text-align:left; padding:20px 24px; border-radius:var(--radius-md); border:1.5px solid var(--line);
+  background:var(--cream); font-size:15.5px; line-height:1.5; transition:all .2s ease;
+  display:flex; gap:14px; align-items:flex-start;
+}
+.choice-btn:hover{border-color:var(--terracotta); background:#FFF6EE; transform:translateX(3px);}
+.choice-letter{
+  flex-shrink:0; width:28px; height:28px; border-radius:50%; background:var(--sand);
+  display:flex; align-items:center; justify-content:center; font-family:'Fraunces', serif;
+  font-weight:600; font-size:13px; color:var(--ink-soft);
+}
+.consequence-panel{display:none;}
+.consequence-panel.show{display:block; animation:fadein .4s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+.conseq-label{font-size:12px; text-transform:uppercase; letter-spacing:0.1em; color:var(--sage-deep); font-weight:700; margin-bottom:14px;}
+.conseq-text{font-size:16.5px; line-height:1.7; color:var(--ink); margin-bottom:32px;}
+.continue-btn{
+  background:var(--ink); color:var(--milk); padding:15px 30px; border-radius:999px;
+  font-size:14.5px; font-weight:600; transition:all .2s ease;
+}
+.continue-btn:hover{background:var(--terracotta-deep);}
+
+/* ---------- workspace panel ---------- */
+.workspace-toggle{
+  position:absolute; top:26px; right:26px; z-index:5;
+  font-size:13px; font-weight:600; color:var(--ink-soft); background:var(--cream);
+  border:1px solid var(--line); padding:9px 15px; border-radius:999px; transition:all .2s ease;
+}
+.workspace-toggle:hover{border-color:var(--sage); color:var(--sage-deep);}
+.workspace-panel{
+  position:absolute; top:0; right:-100%; width:78%; max-width:340px; height:100%;
+  background:var(--milk); border-left:1px solid var(--line); border-radius:0 var(--radius-xl) var(--radius-xl) 0;
+  box-shadow:-10px 0 30px -18px rgba(90,70,40,0.35); transition:right .35s ease; padding:28px 24px; z-index:10;
+}
+.workspace-panel.open{right:0;}
+.ws-head{display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:20px;}
+.ws-close{font-size:15px; color:var(--ink-soft); width:26px; height:26px; border-radius:50%; background:var(--cream);}
+.ws-msg{background:var(--cream); border-radius:var(--radius-md); padding:14px 16px; margin-bottom:12px;}
+.ws-msg b{font-size:13px; display:block; margin-bottom:4px;}
+.ws-msg span{font-size:13.5px; color:var(--ink-soft); line-height:1.5;}
+
+/* ---------- interactive tasks ---------- */
+.choice-hint{font-size:13.5px; color:var(--ink-faint); margin-bottom:16px; font-style:italic;}
+.task-box{background:var(--cream); border-radius:var(--radius-md); padding:22px; margin-bottom:28px; border:1px solid var(--line);}
+.task-label{font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--terracotta); font-weight:700; margin-bottom:16px;}
+.file-row{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px;}
+.file-card{
+  background:var(--milk); border:1.5px dashed var(--line); border-radius:var(--radius-sm); padding:16px 14px;
+  cursor:pointer; transition:all .2s ease; text-align:left;
+}
+.file-card:hover{border-color:var(--sage);}
+.file-card.opened{border-style:solid; border-color:var(--sage); background:#F2F6EE;}
+.file-card .fc-title{font-size:13.5px; font-weight:600; margin-bottom:6px; display:flex; gap:8px; align-items:center;}
+.file-card .fc-body{font-size:13px; color:var(--ink-soft); line-height:1.5; display:none;}
+.file-card.opened .fc-body{display:block;}
+.file-card .fc-icon{font-size:14px;}
+.chip-picker{display:flex; flex-wrap:wrap; gap:10px;}
+.chip-option{
+  padding:12px 18px; border-radius:999px; border:1.5px solid var(--line); background:var(--milk);
+  font-size:14px; font-weight:500; transition:all .2s ease;
+}
+.chip-option:hover{border-color:var(--sage);}
+.chip-option.picked{border-color:var(--terracotta); background:#FFF3EA; color:var(--terracotta-deep); font-weight:600;}
+.timer-wrap{margin-bottom:22px;}
+.timer-top{display:flex; justify-content:space-between; font-size:12.5px; color:var(--ink-faint); margin-bottom:8px; font-family:'IBM Plex Mono',monospace;}
+.timer-track{height:7px; background:var(--sand); border-radius:999px; overflow:hidden;}
+.timer-fill{height:100%; background:var(--terracotta); width:100%; border-radius:999px;}
+.timer-fill.run{transition:width linear;}
+.drag-hint{font-size:13px; color:var(--ink-faint); font-style:italic; margin-bottom:16px;}
+.rank-list{display:flex; flex-direction:column; gap:10px; margin-bottom:22px; position:relative;}
+.rank-item{
+  display:flex; align-items:center; gap:14px; background:var(--milk); border:1.5px solid var(--line);
+  border-radius:var(--radius-md); padding:14px 16px; touch-action:none; user-select:none;
+  transition:box-shadow .2s ease, border-color .2s ease;
+}
+.rank-item.dragging{
+  box-shadow:var(--shadow-soft); border-color:var(--terracotta); cursor:grabbing; opacity:0.98;
+}
+.rank-placeholder{
+  border:2px dashed var(--sage); border-radius:var(--radius-md); background:rgba(143,160,126,0.10);
+}
+.rank-pos{
+  width:28px; height:28px; border-radius:50%; background:var(--sand); flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:600; font-size:13px;
+}
+.drag-handle{
+  flex-shrink:0; color:var(--ink-faint); font-size:16px; line-height:1; cursor:grab; padding:4px 2px;
+  letter-spacing:-2px;
+}
+.rank-info{flex:1;}
+.rank-info b{font-size:14.5px; display:block;}
+.rank-info span{font-size:12.5px; color:var(--ink-soft);}
+.task-confirm-btn{
+  background:var(--terracotta); color:var(--milk); padding:15px 28px; border-radius:999px;
+  font-size:14.5px; font-weight:600; transition:all .2s ease;
+}
+.task-confirm-btn:hover{background:var(--terracotta-deep);}
+.task-confirm-btn:disabled{opacity:0.45; pointer-events:none;}
+
+/* ---------- match task ---------- */
+.match-columns{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+.match-col-title{font-size:12px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-faint); font-weight:700; margin-bottom:10px;}
+.match-item{
+  width:100%; text-align:left; padding:13px 14px; border-radius:var(--radius-sm); border:1.5px solid var(--line);
+  background:var(--milk); font-size:13.5px; line-height:1.4; margin-bottom:8px; transition:all .18s ease;
+}
+.match-item.selected{border-color:var(--terracotta); background:#FFF3EA;}
+.match-item.correct{border-color:var(--sage); background:#F0F5EA; color:var(--sage-deep); pointer-events:none;}
+.match-item.wrong{animation:shake .35s ease;}
+@keyframes shake{0%,100%{transform:translateX(0);} 25%{transform:translateX(-5px);} 75%{transform:translateX(5px);}}
+.match-progress{font-size:12.5px; color:var(--ink-faint); margin-top:4px; font-family:'IBM Plex Mono',monospace;}
+
+/* ---------- allocate task ---------- */
+.alloc-row{margin-bottom:20px;}
+.alloc-top{display:flex; justify-content:space-between; font-size:14px; font-weight:600; margin-bottom:4px;}
+.alloc-desc{font-size:12.5px; color:var(--ink-soft); margin-bottom:10px;}
+.alloc-slider{
+  -webkit-appearance:none; width:100%; height:7px; border-radius:999px; background:var(--sand); outline:none;
+}
+.alloc-slider::-webkit-slider-thumb{
+  -webkit-appearance:none; width:20px; height:20px; border-radius:50%; background:var(--terracotta);
+  cursor:pointer; box-shadow:0 2px 6px rgba(90,70,40,0.3);
+}
+.alloc-slider::-moz-range-thumb{
+  width:20px; height:20px; border-radius:50%; background:var(--terracotta); border:none; cursor:pointer;
+}
+.alloc-total{font-size:13px; color:var(--ink-soft); margin-top:6px; font-family:'IBM Plex Mono',monospace;}
+.alloc-total.ok{color:var(--sage-deep); font-weight:700;}
+
+/* ---------- analytics ---------- */
+.analytics-wrap{max-width:760px; margin:0 auto; padding:70px 32px 100px;}
+.analytics-head{text-align:center; margin-bottom:48px;}
+.analytics-head .kicker{font-size:13px; letter-spacing:0.14em; text-transform:uppercase; color:var(--terracotta); font-weight:700; margin-bottom:16px;}
+.analytics-head h2{font-family:'Fraunces', serif; font-size:clamp(28px,4vw,40px); font-weight:500;}
+.feel-tags{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:28px 0 54px;}
+.feel-tag{
+  background:var(--milk); border:1px solid var(--line); padding:10px 18px; border-radius:999px;
+  font-size:14px; color:var(--ink-soft); font-weight:500;
+}
+.stat-block{background:var(--milk); border-radius:var(--radius-lg); padding:36px 34px; box-shadow:var(--shadow-card); margin-bottom:28px;}
+.stat-block h3{font-family:'Fraunces', serif; font-size:19px; font-weight:600; margin-bottom:24px;}
+.stat-row{margin-bottom:18px;}
+.stat-row:last-child{margin-bottom:0;}
+.stat-row-top{display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:8px; color:var(--ink-soft); font-weight:500;}
+.stat-track{height:8px; background:var(--sand); border-radius:999px; overflow:hidden;}
+.stat-fill{height:100%; border-radius:999px; transition:width 1.1s cubic-bezier(.2,.8,.2,1);}
+.timeline-block{background:var(--milk); border-radius:var(--radius-lg); padding:36px 34px; box-shadow:var(--shadow-card); margin-bottom:40px;}
+.timeline-block h3{font-family:'Fraunces', serif; font-size:19px; font-weight:600; margin-bottom:22px;}
+.tl-item{padding:14px 0; border-bottom:1px solid var(--line); font-size:14.5px;}
+.tl-item:last-child{border-bottom:none;}
+.tl-item b{font-weight:600;}
+.tl-item span{color:var(--ink-soft); display:block; margin-top:3px;}
+.feedback-row{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-bottom:36px;}
+.feedback-btn{
+  padding:13px 22px; border-radius:999px; border:1.5px solid var(--line); background:var(--milk);
+  font-size:14px; font-weight:500; transition:all .2s ease;
+}
+.feedback-btn:hover, .feedback-btn.chosen{border-color:var(--sage); background:rgba(143,160,126,0.14); color:var(--sage-deep);}
+.analytics-cta{display:flex; gap:14px; justify-content:center; flex-wrap:wrap;}
+
+/* ---------- career card ---------- */
+.card-hero{padding:60px 32px 40px; text-align:center;}
+.card-hero .kicker{font-size:13px; letter-spacing:0.14em; text-transform:uppercase; color:var(--sage-deep); font-weight:700; margin-bottom:16px;}
+.card-hero h2{font-family:'Fraunces', serif; font-size:clamp(34px,5vw,58px); font-weight:600;}
+.card-hero p{color:var(--ink-soft); font-size:16px; max-width:560px; margin:16px auto 0;}
+.card-grid{max-width:1100px; margin:0 auto 100px; padding:0 32px; display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+.info-card{background:var(--milk); border-radius:var(--radius-lg); padding:28px 26px; box-shadow:var(--shadow-card);}
+.info-card.span2{grid-column:span 2;}
+.info-card h4{font-size:12.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--terracotta); font-weight:700; margin-bottom:14px;}
+.info-card .big{font-family:'Fraunces', serif; font-size:26px; font-weight:600; margin-bottom:4px;}
+.info-card p{font-size:14.5px; color:var(--ink-soft); line-height:1.6;}
+.chip-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;}
+.chip{background:var(--sand); color:var(--ink); font-size:13px; padding:7px 13px; border-radius:999px; font-weight:500;}
+.pros-cons{display:flex; gap:22px;}
+.pc-col{flex:1;}
+.pc-col h5{font-size:13px; font-weight:700; margin-bottom:10px;}
+.pc-col.pros h5{color:var(--sage-deep);}
+.pc-col.cons h5{color:var(--terracotta-deep);}
+.pc-col li{font-size:14px; color:var(--ink-soft); margin-bottom:6px; line-height:1.5; list-style:none; padding-left:16px; position:relative;}
+.pc-col li:before{content:"—"; position:absolute; left:0; color:var(--ink-faint);}
+.salary-bars{display:flex; align-items:flex-end; gap:14px; height:110px; margin-top:14px;}
+.sal-bar{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:8px;}
+.sal-fill{width:100%; border-radius:8px 8px 0 0; background:linear-gradient(180deg, var(--sage), var(--sage-deep));}
+.sal-label{font-size:12px; color:var(--ink-soft); font-weight:600;}
+.card-cta{text-align:center; margin-top:12px;}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed; bottom:32px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--ink); color:var(--milk); padding:16px 26px; border-radius:999px;
+  font-size:14px; opacity:0; pointer-events:none; transition:all .35s ease; z-index:200;
+  box-shadow:var(--shadow-soft);
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+@media (max-width:860px){
+  .char-grid{grid-template-columns:1fr;}
+  .how-grid{grid-template-columns:1fr;}
+  .city-grid{grid-template-columns:repeat(2,1fr);}
+  .card-grid{grid-template-columns:1fr;}
+  .info-card.span2{grid-column:span 1;}
+  .building:nth-child(n){transform:none !important;}
+  .sim-card{padding:34px 24px;}
+  .match-columns{grid-template-columns:1fr;}
+}
+@media (max-width:520px){
+  .city-grid{grid-template-columns:1fr;}
+  .hero-scene{display:none;}
+  .wrap, .topbar{padding-left:20px; padding-right:20px;}
+  .narrator-float{top:16px; left:16px;}
+  .narrator-bubble{max-width:170px; font-size:12px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar" id="topbar" style="display:none;">
+    <div class="brand"><span class="dot"></span>VectoRise</div>
+    <button class="back-btn" id="backBtn">← Назад</button>
+  </div>
+
+  <!-- LANDING -->
+  <section class="screen active" id="screen-landing">
+    <div class="hero">
+      <div class="brand" style="justify-content:center; margin-bottom:26px;"><span class="dot"></span>VectoRise</div>
+      <div class="hero-eyebrow">Профориентация, которую можно прожить</div>
+      <h1>Прежде чем выбрать профессию, <em>проживи</em> в ней один день</h1>
+      <p>Не тест. Не статья. Сюжетная симуляция рабочего дня — с настоящими решениями, последствиями и эмоциями настоящей профессии.</p>
+      <div class="cta-row">
+        <button class="btn-primary" onclick="goTo('character')">Начать историю</button>
+        <button class="btn-ghost" onclick="scrollToHow()">Как это работает</button>
+      </div>
+      <div class="hero-scene">
+        <div class="scene-card sc1"><span class="scene-tag">Больница · 07:58</span></div>
+        <div class="scene-card sc2"><span class="scene-tag">Твой день начинается</span></div>
+        <div class="scene-card sc3"><span class="scene-tag">Маркетинг · 09:12</span></div>
+      </div>
+    </div>
+
+    <div class="how-section" id="how-section">
+      <div class="how-head">
+        <div class="kicker">Как это устроено</div>
+        <h2>Три шага до понимания, кем ты хочешь быть</h2>
+      </div>
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="how-num mono">Герой истории</div>
+          <h3>Выбери персонажа</h3>
+          <p>Он станет твоим аватаром во всех профессиях — с именем, историей прохождений и достижениями.</p>
+        </div>
+        <div class="how-card">
+          <div class="how-num mono">Город профессий</div>
+          <h3>Зайди в здание</h3>
+          <p>Больница, маркетинговое агентство, суд, лаборатория — за каждой дверью настоящий рабочий день.</p>
+        </div>
+        <div class="how-card">
+          <div class="how-num mono">RolePlay-симуляция</div>
+          <h3>Проживи день и узнай себя</h3>
+          <p>Принимай решения, не зная последствий заранее. В конце — честная аналитика того, что ты почувствовал.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHARACTER SELECT -->
+  <section class="screen" id="screen-character">
+    <div class="center-screen">
+      <div class="select-inner">
+        <div class="step-title">Кто отправится в путешествие?</div>
+        <div class="step-sub">Этот герой будет проживать каждую профессию вместо тебя — и станет твоим проводником по городу</div>
+        <div class="char-grid">
+          <div class="char-card" data-char="f" onclick="selectChar('f')">
+            <div class="avatar-circle" id="avatarCircleF"></div>
+            <h3>Айгерим</h3>
+            <p>Твоя героиня</p>
+          </div>
+          <div class="char-card" data-char="m" onclick="selectChar('m')">
+            <div class="avatar-circle" id="avatarCircleM"></div>
+            <h3>Ерлан</h3>
+            <p>Твой герой</p>
+          </div>
+        </div>
+        <button class="btn-primary" id="charNextBtn" style="opacity:0.4; pointer-events:none;" onclick="goTo('name')">Дальше</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAME INPUT -->
+  <section class="screen" id="screen-name">
+    <div class="center-screen">
+      <div class="select-inner">
+        <div class="step-title">Как тебя зовут?</div>
+        <div class="step-sub">Это имя героя останется с тобой во всех профессиях</div>
+        <div class="name-input-wrap">
+          <input class="name-input" id="nameField" type="text" placeholder="Введи имя" maxlength="20">
+          <div style="margin-top:28px;">
+            <button class="btn-primary" onclick="confirmName()">Войти в город профессий</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CITY -->
+  <section class="screen" id="screen-city">
+    <div class="city-head">
+      <div class="kicker" id="cityGreeting">Добро пожаловать</div>
+      <h2>Город профессий</h2>
+      <p>Каждое здание — целый рабочий день. Заходи и проживи его от первого лица.</p>
+      <div class="narrator-bar" id="cityNarratorBar" style="margin-top:36px;"></div>
+    </div>
+    <div class="city-grid" id="cityGrid"></div>
+  </section>
+
+  <!-- SIMULATION -->
+  <section class="screen" id="screen-sim">
+    <div class="sim-screen">
+      <div class="day-arc-wrap">
+        <svg class="day-arc-svg" id="dayArcSvg" viewBox="0 0 560 110">
+          <path id="arcPath" d="M 40 100 Q 280 -20 520 100" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 7"/>
+          <circle id="arcSun" r="9" fill="var(--terracotta)"/>
+        </svg>
+        <div class="stage-badge mono" id="stageBadge">Этап 1 из 5</div>
+      </div>
+      <div class="sim-body">
+        <div class="sim-card">
+          <div class="narrator-float">
+            <div class="narrator-toggle-avatar" id="narratorToggleAvatar" onclick="toggleNarratorBubble()" title="Что думает герой?"></div>
+            <div class="narrator-bubble" id="narratorBubble"></div>
+          </div>
+          <button class="workspace-toggle" id="workspaceToggle" onclick="toggleWorkspace()" title="Открыть рабочий стол">💻 Рабочий стол</button>
+          <div id="simMain">
+            <div class="sim-time mono" id="simTime"></div>
+            <div class="sim-stage-title" id="simTitle"></div>
+            <div class="sim-narrative" id="simNarrative"></div>
+            <div id="taskZone"></div>
+            <div class="choice-hint" id="choiceHint" style="display:none;"></div>
+            <div class="choice-list" id="choiceList"></div>
+          </div>
+          <div class="consequence-panel" id="consequencePanel">
+            <div class="conseq-label">Что произошло дальше</div>
+            <div class="conseq-text" id="conseqText"></div>
+            <button class="continue-btn" id="continueBtn">Продолжить день →</button>
+          </div>
+          <div class="workspace-panel" id="workspacePanel">
+            <div class="ws-head">
+              <span>Рабочий стол · уведомления</span>
+              <button class="ws-close" onclick="toggleWorkspace()">✕</button>
+            </div>
+            <div id="wsMessages"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANALYTICS -->
+  <section class="screen" id="screen-analytics">
+    <div class="analytics-wrap">
+      <div class="analytics-head">
+        <div class="kicker">День закончен</div>
+        <h2 id="analyticsTitle">Вот что ты сегодня почувствовал(а)</h2>
+        <div class="narrator-bar" id="analyticsNarratorBar" style="margin-top:32px;"></div>
+      </div>
+      <div class="feel-tags" id="feelTags"></div>
+
+      <div class="stat-block">
+        <h3>Скрытые показатели дня</h3>
+        <div id="statRows"></div>
+      </div>
+
+      <div class="timeline-block">
+        <h3>Твой путь через день</h3>
+        <div id="tlList"></div>
+      </div>
+
+      <div class="analytics-head" style="margin-bottom:20px;">
+        <h2 style="font-size:22px;">Как тебе этот день?</h2>
+      </div>
+      <div class="feedback-row" id="feedbackRow">
+        <button class="feedback-btn" data-fb="Понравилось">Понравилось</button>
+        <button class="feedback-btn" data-fb="Не понравилось">Не понравилось</button>
+        <button class="feedback-btn" data-fb="Было интересно">Было интересно</button>
+        <button class="feedback-btn" data-fb="Было слишком стрессово">Было слишком стрессово</button>
+        <button class="feedback-btn" data-fb="Хочу попробовать ещё">Хочу попробовать ещё</button>
+      </div>
+      <div class="analytics-cta">
+        <button class="btn-primary" id="toCardBtn">Смотреть карточку профессии</button>
+        <button class="btn-ghost" onclick="goTo('city')">Вернуться в город</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAREER CARD -->
+  <section class="screen" id="screen-card">
+    <div class="card-hero">
+      <div class="kicker">Карточка профессии</div>
+      <h2 id="cardTitle"></h2>
+      <p id="cardSubtitle"></p>
+      <div class="card-narrator" id="cardNarrator"></div>
+    </div>
+    <div class="card-grid" id="cardGrid"></div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== CHARACTER AVATARS ===================== */
+
+function avatarSVG(char){
+  if(char==="m"){
+    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="gradM" x1="0" y1="0" x2="120" y2="120">
+        <stop offset="0" stop-color="#DDE7E6"/><stop offset="1" stop-color="#B9CFCC"/>
+      </linearGradient></defs>
+      <circle cx="60" cy="60" r="60" fill="url(#gradM)"/>
+      <path d="M18 120c3-28 18-42 42-42s39 14 42 42" fill="#5C6B4F"/>
+      <path d="M46 82c4 6 24 6 28 0l-2 12h-24Z" fill="#EFE3D4"/>
+      <rect x="49" y="72" width="22" height="18" rx="6" fill="#E3B190"/>
+      <ellipse cx="60" cy="53" rx="27" ry="29" fill="#EFC29E"/>
+      <path d="M33 50c-1-22 12-38 27-38s28 16 27 38c0-10-3-17-8-21 1 4 0 8-2 11-6-9-16-13-17-13-1 0-11 4-17 13-2-3-3-7-2-11-5 4-8 11-8 21Z" fill="#2E2620"/>
+      <path d="M33 48c3-2 8-3 10-1-3 2-6 5-7 9-2-2-3-5-3-8ZM87 48c-3-2-8-3-10-1 3 2 6 5 7 9 2-2 3-5 3-8Z" fill="#2E2620"/>
+      <rect x="42" y="55" width="14" height="6" rx="3" fill="none" stroke="#332E26" stroke-width="2"/>
+      <rect x="64" y="55" width="14" height="6" rx="3" fill="none" stroke="#332E26" stroke-width="2"/>
+      <line x1="56" y1="58" x2="64" y2="58" stroke="#332E26" stroke-width="2"/>
+      <circle cx="49" cy="58" r="2.3" fill="#332E26"/>
+      <circle cx="71" cy="58" r="2.3" fill="#332E26"/>
+      <path d="M50 68c4 4 16 4 20 0" stroke="#332E26" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="gradF" x1="0" y1="0" x2="120" y2="120">
+      <stop offset="0" stop-color="#F3E3DA"/><stop offset="1" stop-color="#E3C2B4"/>
+    </linearGradient></defs>
+    <circle cx="60" cy="60" r="60" fill="url(#gradF)"/>
+    <path d="M18 120c3-27 18-40 42-40s39 13 42 40" fill="#C1694A"/>
+    <path d="M46 80c4 6 24 6 28 0l-2 13h-24Z" fill="#F0C9AC"/>
+    <rect x="49" y="70" width="22" height="18" rx="6" fill="#EAB694"/>
+    <ellipse cx="60" cy="52" rx="27" ry="29" fill="#F3CCAE"/>
+    <path d="M31 52c0-21 13-36 29-36s29 15 29 36c0 7-2 12-5 12 1-15-4-26-13-30 2 6 2 13-1 17-6-11-17-15-25-13 4 4 6 11 4 15-6-4-15-4-21 0-2-4-3-8-3-13-2 4-4 8-4 12Z" fill="#3E2F24"/>
+    <circle cx="34" cy="30" r="9" fill="#3E2F24"/>
+    <circle cx="86" cy="30" r="9" fill="#3E2F24"/>
+    <circle cx="50" cy="55" r="2.3" fill="#332E26"/>
+    <circle cx="70" cy="55" r="2.3" fill="#332E26"/>
+    <circle cx="45" cy="63" r="4.5" fill="#DE8C6F" opacity="0.45"/>
+    <circle cx="75" cy="63" r="4.5" fill="#DE8C6F" opacity="0.45"/>
+    <path d="M49 65c4 5 18 5 22 0" stroke="#332E26" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function charDisplayName(char){ return char==="m" ? "Ерлан" : "Айгерим"; }
+
+/* ===================== NARRATOR LOGIC ===================== */
+
+const NARRATOR_CITY_LINES = [
+  "Готов(а) провести тебя по городу профессий? Заходи в любое здание — я проживу этот день вместе с тобой.",
+  "Каждое здание — новая роль. Выбирай смело, а я расскажу, каково это на самом деле.",
+  "Я уже бывал(а) не в одной профессии сегодня. Продолжим исследовать город?"
+];
+
+const NARRATOR_STAGE_LINES = {
+  low_stress:["Пока всё спокойно, я держу ситуацию под контролем.","Дышится легко — можно двигаться дальше без спешки."],
+  high_stress:["Ух, напряжение растёт. Надеюсь, следующий шаг будет проще.","Чувствую, как давит день — но я справляюсь."],
+  low_energy:["Силы на исходе, но я держусь.","Устал(а), если честно. Ещё немного."],
+  high_trust:["Приятно, что мне здесь доверяют.","Кажется, я заслужил(а) доверие коллег."],
+  low_trust:["Не все довольны моими решениями сегодня.","Чувствую лёгкое напряжение в отношениях с командой."],
+  default:["Интересно, что будет дальше в этом дне.","Каждое решение здесь ощущается по-настоящему важным."]
+};
+
+function narratorStageComment(){
+  const s = state.stats;
+  if(s.stress>=65) return pickRandom(NARRATOR_STAGE_LINES.high_stress);
+  if(s.energy<=35) return pickRandom(NARRATOR_STAGE_LINES.low_energy);
+  if(s.trust<=40) return pickRandom(NARRATOR_STAGE_LINES.low_trust);
+  if(s.trust>=70) return pickRandom(NARRATOR_STAGE_LINES.high_trust);
+  if(s.stress<=25) return pickRandom(NARRATOR_STAGE_LINES.low_stress);
+  return pickRandom(NARRATOR_STAGE_LINES.default);
+}
+function pickRandom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function renderNarratorAvatar(containerEl, char, size){
+  containerEl.style.width=size+"px";
+  containerEl.style.height=size+"px";
+  containerEl.innerHTML = avatarSVG(char);
+}
+
+function initCharSelectAvatars(){
+  renderNarratorAvatar(document.getElementById("avatarCircleF"), "f", 150);
+  renderNarratorAvatar(document.getElementById("avatarCircleM"), "m", 150);
+}
+
+function renderCityNarrator(){
+  const bar=document.getElementById("cityNarratorBar");
+  const mini=document.createElement("div");
+  mini.className="narrator-avatar-mini";
+  mini.innerHTML=avatarSVG(state.char);
+  const text=document.createElement("div");
+  text.className="narrator-text";
+  text.innerHTML=`<b>${state.name}:</b> ${pickRandom(NARRATOR_CITY_LINES)}`;
+  bar.innerHTML="";
+  bar.appendChild(mini);
+  bar.appendChild(text);
+}
+
+function renderSimNarratorAvatar(){
+  const el=document.getElementById("narratorToggleAvatar");
+  el.innerHTML=avatarSVG(state.char);
+  const bubble=document.getElementById("narratorBubble");
+  bubble.innerHTML = `<b style="font-family:'Fraunces',serif; display:block; margin-bottom:4px; color:var(--ink);">${state.name}</b>${narratorStageComment()}`;
+}
+function toggleNarratorBubble(){
+  document.getElementById("narratorBubble").classList.toggle("show");
+}
+
+function renderAnalyticsNarrator(){
+  const bar=document.getElementById("analyticsNarratorBar");
+  const mini=document.createElement("div");
+  mini.className="narrator-avatar-mini";
+  mini.innerHTML=avatarSVG(state.char);
+  const text=document.createElement("div");
+  text.className="narrator-text";
+  const s=state.stats;
+  let line="Этот день многому меня научил.";
+  if(s.stress>=65) line="Признаюсь, сегодня было по-настоящему тяжело. Но я справился(-лась).";
+  else if(s.trust>=68) line="Мне понравилось, что мне доверяли — это чувствовалось весь день.";
+  else if(s.energy<=35) line="К вечеру силы почти закончились, но день того стоил.";
+  else if(s.reputation>=68) line="Кажется, я неплохо себя показал(а) в этой роли.";
+  text.innerHTML=`<b>${state.name}:</b> ${line}`;
+  bar.innerHTML="";
+  bar.appendChild(mini);
+  bar.appendChild(text);
+}
+
+function renderCardNarrator(){
+  const wrap=document.getElementById("cardNarrator");
+  const mini=document.createElement("div");
+  mini.className="narrator-avatar-mini";
+  mini.innerHTML=avatarSVG(state.char);
+  const span=document.createElement("span");
+  span.innerHTML=`<b style="font-family:'Fraunces',serif; color:var(--ink);">${state.name}</b> прожил(а) этот день и теперь может рассказать, каково это на самом деле.`;
+  wrap.innerHTML="";
+  wrap.appendChild(mini);
+  wrap.appendChild(span);
+}
+
+/* ===================== DATA ===================== */
+
+const PROFESSIONS = {
+  doctor: {
+    name:"Больница", role:"Врач приёмного отделения", accent:"#C1694A", tint:"linear-gradient(160deg,#F3E1D6,#E3C0AC)",
+    icon: iconHospital,
+    playable:true,
+    workspace:[
+      {icon:"💬", from:"Медсестра Гульнара", text:"Не забудь, в 15:00 привезут результаты анализов по третьей палате."},
+      {icon:"📧", from:"Отдел кадров", text:"Напоминание: до пятницы нужно продлить сертификат по СЛР."},
+      {icon:"📅", from:"Календарь", text:"Через 2 недели — плановая проверка отделения санэпидстанцией."}
+    ],
+    stages:[
+      {
+        time:"08:00", title:"Утро. Начало смены",
+        narrative:"Ты приходишь в приёмное отделение. На столе — стопка карт пациентов на сегодня и три голосовых сообщения от ночной смены.",
+        task:{
+          type:"inspect",
+          label:"Изучи материалы на столе, прежде чем решить, как начать день",
+          items:[
+            {icon:"📋", title:"Карта: Иванов А., 67 лет", body:"Хроническая гипертония. В сноске от ночной смены — жалобы на боль в груди, которые не были до конца проверены."},
+            {icon:"📋", title:"Карта: Смирнова Е., 34 года", body:"Плановый приём по беременности. Ничего необычного, но пациентка отмечена как «тревожная»."},
+            {icon:"🎙️", title:"Голосовое от ночной смены", body:"«Было тяжело, двое поступили под утро. Один пациент из третьей палаты просил перепроверить анализы — не успели»."}
+          ],
+          reward:{experience:2}
+        },
+        choices:[
+          {label:"Внимательно изучить все карты, даже если это займёт время", effects:{reputation:8, trust:5, energy:-10, experience:5, stress:2},
+           consequence:"Ты находишь важную деталь, которую пропустила ночная смена — риск учтён заранее. Но приём начинается на 20 минут позже, и в коридоре уже собралась очередь."},
+          {label:"Бегло просмотреть карты и сразу начать приём", effects:{stress:10, energy:-5, experience:2},
+           consequence:"Ты успеваешь начать вовремя. Но ближе к обеду придётся вернуться к одной карте, которую стоило прочитать внимательнее."}
+        ]
+      },
+      {
+        time:"09:00", title:"Совещание. Планёрка отделения",
+        narrative:"Заведующий сообщает: сегодня не хватает одной медсестры, а поток пациентов ожидается высоким. Прежде чем он спросит твоё мнение, на планёрке за минуту нужно быстро сопоставить утренних пациентов с нужным специалистом.",
+        task:{
+          type:"match",
+          label:"Сопоставь жалобу пациента с профилем, к которому его нужно направить",
+          left:[
+            {id:"p1", label:"Резкая боль в груди, одышка"},
+            {id:"p2", label:"Сыпь и зуд по всему телу"},
+            {id:"p3", label:"Перелом руки после падения"}
+          ],
+          right:[
+            {id:"c1", forId:"p1", label:"Кардиолог"},
+            {id:"c2", forId:"p2", label:"Аллерголог / дерматолог"},
+            {id:"c3", forId:"p3", label:"Травматолог"}
+          ],
+          onComplete:{effects:{experience:6, reputation:3}, text:"Заведующий замечает, что ты почти не ошиблась с маршрутизацией — это ускоряет весь приём."},
+          onMistake:{effects:{stress:3}}
+        },
+        choices:[
+          {label:"Предложить свою помощь", effects:{reputation:10, trust:8, stress:15, energy:-15},
+           consequence:"Коллеги благодарны, заведующий отмечает твою инициативу при всех. Но нагрузка на весь день заметно выросла."},
+          {label:"Промолчать и сосредоточиться на своих пациентах", effects:{stress:-5, reputation:-3, trust:-5},
+           consequence:"Никто тебя не осуждает вслух, но один из коллег выглядит разочарованным, и это чувствуется весь день."}
+        ]
+      },
+      {
+        time:"11:30", title:"Экстренная ситуация",
+        narrative:"В приёмное отделение одновременно поступают четверо. У тебя 20 секунд, чтобы расставить их по очереди осмотра — потом придётся действовать с тем порядком, который выберешь.",
+        task:{
+          type:"rank",
+          label:"Перетащи карточки, расставив пациентов по срочности осмотра — от самого срочного к наименее срочному",
+          timeLimit:20,
+          items:[
+            {id:"elderly", label:"Пожилой мужчина, 71 год", desc:"Жалуется на боль в груди и одышку"},
+            {id:"pregnant", label:"Беременная женщина, 29 лет", desc:"Плохое самочувствие, лёгкое головокружение"},
+            {id:"child", label:"Ребёнок, 6 лет", desc:"Высокая температура, вялость"},
+            {id:"athlete", label:"Спортсмен, 24 года", desc:"Травма колена, сильная боль при движении"}
+          ],
+          idealOrder:["elderly","pregnant","child","athlete"],
+          resultText:{
+            high:"Твой порядок почти совпал с реальной срочностью — коллеги замечают, насколько хладнокровно ты действуешь в хаосе.",
+            mid:"Ты в целом расставил приоритеты верно, но один из пациентов дождался дольше, чем стоило бы.",
+            low:"Порядок оказался далёк от реальной срочности — кто-то из пациентов ждал заметно дольше, чем должен был, и это не осталось незамеченным."
+          }
+        }
+      },
+      {
+        time:"14:00", title:"Обед. Сложная ситуация",
+        narrative:"Ты наконец садишься пообедать. Через пять минут коллега просит подменить его — у него важный звонок от семьи.",
+        choices:[
+          {label:"Отдать свой обед и подменить коллегу", effects:{trust:10, reputation:5, energy:-15, stress:10},
+           consequence:"Коллега искренне благодарен. Но вторая половина дня начинается на голодный желудок и с накопленной усталостью."},
+          {label:"Вежливо отказать — день и так тяжёлый", effects:{energy:15, stress:-10, trust:-5},
+           consequence:"Ты успеваешь восстановить силы. Коллега справляется сам, но между вами повисает лёгкая неловкость."}
+        ]
+      },
+      {
+        time:"18:30", title:"Конец дня. Разговор с родственниками",
+        narrative:"Смена почти закончилась. К тебе подходят родственники того самого пожилого пациента — они недовольны долгим ожиданием утром и хотят объяснений.",
+        choices:[
+          {label:"Спокойно и честно объяснить, почему было принято такое решение", effects:{trust:12, reputation:8, energy:-10},
+           consequence:"Родственники успокаиваются, услышав честный ответ. Разговор отнимает последние силы этого длинного дня."},
+          {label:"Извиниться и перенаправить к заведующему отделением", effects:{stress:8, trust:-5, energy:5},
+           consequence:"Конфликт временно улажен, но неприятный осадок остаётся у всех сторон, включая тебя."}
+        ]
+      }
+    ],
+    card:{
+      subtitle:"Диагностика, неотложная помощь и десятки решений в минуту — каждый день разный.",
+      salaryAvg:"90 000 – 250 000 ₸*", salaryJ:"60 000 – 90 000 ₸", salaryM:"120 000 – 200 000 ₸", salarySr:"250 000+ ₸",
+      salaryBars:[{l:"Junior", v:35},{l:"Middle", v:65},{l:"Senior", v:100}],
+      market:"Стабильно высокий спрос, дефицит кадров в регионах", aiRisk:"Низкий", remote:"Практически невозможен",
+      education:"Высшее медицинское, 6 лет + ординатура 2–3 года", studyYears:"8–9 лет",
+      hard:["Диагностика","Неотложная помощь","Фармакология","Работа с медоборудованием"],
+      soft:["Эмпатия","Стрессоустойчивость","Быстрые решения","Коммуникация с пациентами"],
+      unis:["Первый МГМУ им. Сеченова","РНИМУ им. Пирогова","КазНМУ им. Асфендиярова"],
+      unisForeign:["Karolinska Institute","Charité — Berlin","Harvard Medical School"],
+      courses:["Coursera — Clinical Terminology","Stepik — Основы неотложной медицины"],
+      internships:["Городские многопрофильные больницы","Студенческие программы ординатуры"],
+      programs:["Erasmus+ Medicine Exchange"],
+      companies:["Государственные и частные клиники","Сети медцентров"],
+      growth:"Ординатор → Врач → Заведующий отделением → Главный врач",
+      pros:["Огромная социальная значимость труда","Стабильный спрос на профессию","Постоянное развитие навыков"],
+      cons:["Высокий эмоциональный и физический стресс","Ненормированный график, ночные смены","Долгий путь до самостоятельной практики"],
+      demand:"Высокая", related:["Медсестра / медбрат","Фельдшер","Фармацевт","Парамедик"]
+    }
+  },
+  marketer: {
+    name:"Маркетинговое агентство", role:"Маркетолог", accent:"#7FA0A6", tint:"linear-gradient(160deg,#DCE8E9,#B7CFD1)",
+    icon: iconMarketing,
+    playable:true,
+    workspace:[
+      {icon:"📊", from:"Аналитика", text:"CTR кампании — 0.3% при обычных 2.1%. Бюджет освоен на 96%."},
+      {icon:"💬", from:"Коллега Даурен", text:"Слушай, а точно таргетинг настраивали на нужную аудиторию? Что-то тут не так."},
+      {icon:"📧", from:"Клиентский отдел", text:"Два клиента уже спрашивают, что случилось с кампанией."}
+    ],
+    stages:[
+      {
+        time:"09:00", title:"Утро. Плохие новости",
+        narrative:"Ты открываешь почту и видишь десятки писем с одной темой: рекламная кампания, на которую компания потратила миллион, не принесла почти никаких результатов.",
+        task:{
+          type:"inspect",
+          label:"Открой отчёты, прежде чем решить, с чего начать день",
+          items:[
+            {icon:"📉", title:"Дашборд кампании", body:"Показы высокие, но кликов и конверсий почти нет — похоже, объявление показывалось не той аудитории."},
+            {icon:"💬", title:"Комментарии в соцсетях", body:"Несколько подписчиков бренда пишут, что реклама вообще не имеет отношения к продукту."},
+            {icon:"👥", title:"Чат команды", body:"Коллеги уже обсуждают провал и нервничают, кто будет отвечать перед руководителем."}
+          ],
+          reward:{experience:2}
+        },
+        choices:[
+          {label:"Сразу начать готовить честный разбор ошибок", effects:{energy:-10, experience:8, reputation:3, stress:6},
+           consequence:"Это отнимает всё утро, зато к обеду у тебя будут настоящие аргументы для разговора с руководителем."},
+          {label:"Сначала обсудить ситуацию с командой в чате", effects:{stress:-8, trust:8, energy:-5},
+           consequence:"Команда поддерживает тебя морально, атмосфера чуть спокойнее. Но время уходит, а отчёта пока нет."}
+        ]
+      },
+      {
+        time:"11:00", title:"Совещание. Разговор с руководителем",
+        narrative:"Руководитель вызывает тебя к себе. Он раздражён и хочет немедленных объяснений — почему кампания провалилась.",
+        choices:[
+          {label:"Взять полную ответственность на себя и предложить план исправления", effects:{reputation:10, stress:15, trust:5, experience:10},
+           consequence:"Руководитель успокаивается, увидев, что у тебя есть план. Но теперь вся ответственность за исправление лежит именно на тебе."},
+          {label:"Показать, что решение согласовывалось с несколькими отделами", effects:{stress:-5, trust:-8, reputation:-3},
+           consequence:"Руководитель немного смягчается, но один из коллег из другого отдела теперь явно недоволен тобой."}
+        ]
+      },
+      {
+        time:"14:00", title:"Работа. Неожиданное событие",
+        narrative:"Крупный клиент пишет: он рассматривает предложение конкурента, потому что услышал о провале кампании. Прежде чем ответить, нужно выбрать тон переписки.",
+        task:{
+          type:"tone",
+          label:"Выбери тон ответа клиенту",
+          options:[
+            {id:"empathy", label:"Эмпатичный", effects:{trust:5, energy:-2}, text:"Твоя эмпатия чувствуется в переписке — клиент ценит человеческое отношение."},
+            {id:"data", label:"На языке цифр", effects:{reputation:5}, text:"Ты подкрепляешь слова цифрами — звучит убедительно и профессионально."},
+            {id:"assertive", label:"Уверенный и напористый", effects:{stress:5, reputation:3, trust:-3}, text:"Уверенный тон производит впечатление, но клиент чувствует лёгкое давление."}
+          ]
+        },
+        choices:[
+          {label:"Лично созвониться с клиентом и бесплатно предложить пересмотренную стратегию", effects:{trust:12, reputation:8, energy:-15, stress:10},
+           consequence:"Клиент остаётся, впечатлённый инициативой. Но весь вечер уходит на сверхурочную работу над новой стратегией."},
+          {label:"Передать клиента более опытному менеджеру", effects:{energy:5, stress:-5, reputation:-5},
+           consequence:"Клиент остаётся благодаря опыту коллеги, но твой личный авторитет в этой истории заметно не вырос."}
+        ]
+      },
+      {
+        time:"19:00", title:"Конец дня. Итоги",
+        narrative:"День подходит к концу, и на исправление ситуации остался только вечер. Прежде чем решить, как подвести итог дня перед командой, распредели оставшееся у тебя время.",
+        task:{
+          type:"allocate",
+          label:"Распредели остаток вечера (в сумме должно быть 100%)",
+          total:100,
+          items:[
+            {id:"report", label:"Честный разбор ошибок для команды", desc:"Глубокий анализ, что пошло не так"},
+            {id:"newplan", label:"Новая стратегия для клиента", desc:"Черновик пересмотренной кампании"},
+            {id:"rest", label:"Личный отдых", desc:"Восстановить силы перед завтрашним днём"}
+          ],
+          effectsPerPercent:{
+            report:{trust:0.08, reputation:0.02},
+            newplan:{reputation:0.08, stress:0.05},
+            rest:{energy:0.12, stress:-0.06}
+          },
+          resultText:"Вечер распределён так, как решила(а) ты — это заметно скажется на том, с чем ты придёшь на работу завтра."
+        },
+        choices:[
+          {label:"Написать честный разбор ошибок для всей команды", effects:{trust:15, reputation:-3, stress:5},
+           consequence:"Коллеги ценят открытость, доверие к тебе заметно растёт. Но часть руководства считает, что не стоило выносить это на публику."},
+          {label:"Ограничиться коротким итогом только для своего отдела", effects:{trust:3, reputation:2},
+           consequence:"Никто не в обиде, но особого впечатления это тоже не производит."}
+        ]
+      }
+    ],
+    card:{
+      subtitle:"Стратегия, цифры и репутация бренда — под постоянным давлением дедлайнов.",
+      salaryAvg:"70 000 – 220 000 ₸*", salaryJ:"50 000 – 80 000 ₸", salaryM:"110 000 – 180 000 ₸", salarySr:"220 000+ ₸",
+      salaryBars:[{l:"Junior", v:32},{l:"Middle", v:60},{l:"Senior", v:95}],
+      market:"Быстро меняющийся рынок, растущий спрос на digital-навыки", aiRisk:"Средний — рутина автоматизируется, стратегия остаётся за человеком", remote:"Часто возможен полностью",
+      education:"Высшее необязательно, но профильное образование даёт преимущество", studyYears:"1–4 года / курсы",
+      hard:["Аналитика данных","Таргетированная реклама","SEO/SMM","Работа с рекламными кабинетами"],
+      soft:["Креативность","Работа с возражениями","Стрессоустойчивость","Умение убеждать"],
+      unis:["НИУ ВШЭ — Маркетинг","КБТУ — Digital-маркетинг","НУ — Business School"],
+      unisForeign:["University of Amsterdam — Marketing","ESCP Business School"],
+      courses:["Google Digital Garage","Coursera — Digital Marketing Specialization"],
+      internships:["Стажировки в маркетинговых агентствах","Внутренние стажировки в брендах"],
+      programs:["Google Ads Certification","Meta Blueprint"],
+      companies:["Рекламные агентства","Отделы маркетинга в компаниях"],
+      growth:"Junior Marketer → Marketing Manager → Head of Marketing → CMO",
+      pros:["Творческая свобода в решениях","Быстрый карьерный рост","Возможность удалённой работы"],
+      cons:["Высокая зависимость от результата и метрик","Ненормированный график в кризисные периоды","Быстро меняющиеся инструменты и правила"],
+      demand:"Высокая", related:["SMM-специалист","Продуктовый маркетолог","Бренд-менеджер","Аналитик данных"]
+    }
+  },
+  it:{
+    name:"IT-компания", role:"Разработчик", accent:"#8FA07E", tint:"linear-gradient(160deg,#E4E9DA,#C6D2B6)",
+    icon:iconCode,
+    playable:true,
+    workspace:[
+      {icon:"🐛", from:"Баг-трекер", text:"Открыто 3 новых бага после вчерашнего релиза, один помечен как критичный."},
+      {icon:"💬", from:"Тимлид Асель", text:"Созвон в 11:00 по спринту, подготовь короткий статус по своим задачам."},
+      {icon:"📧", from:"HR", text:"Не забудь заполнить фидбэк по коллеге до конца недели — сейчас идёт performance review."}
+    ],
+    stages:[
+      {
+        time:"09:30", title:"Утро. Сломанный релиз",
+        narrative:"Ты открываешь ноутбук и видишь: ночной релиз что-то задел. В чате уже пишут, что у части пользователей не грузится страница оплаты.",
+        task:{
+          type:"inspect",
+          label:"Проверь логи и обсуждение, прежде чем решить, с чего начать",
+          items:[
+            {icon:"📄", title:"Лог ошибок", body:"Ошибка 500 при обращении к сервису оплаты — похоже, изменился формат ответа от внешнего API."},
+            {icon:"💬", title:"Чат поддержки", body:"Уже пять обращений от пользователей за последние 20 минут, все про оплату."},
+            {icon:"🕒", title:"История коммитов", body:"Последний коммит перед релизом менял именно модуль интеграции с платёжным сервисом."}
+          ],
+          reward:{experience:2}
+        },
+        choices:[
+          {label:"Сразу откатить релиз, разобраться после", effects:{stress:-8, reputation:5, energy:-5, experience:4},
+           consequence:"Пользователи быстро перестают жаловаться. Но разбираться в причине придётся уже после, под менее острым давлением, зато и без свежих деталей по горячим следам."},
+          {label:"Оставить релиз и чинить проблему на лету", effects:{stress:12, reputation:-3, experience:9},
+           consequence:"Ты находишь и чинишь причину заметно быстрее, пока всё ещё свежо в памяти. Но каждая минута промедления — новые жалобы пользователей."}
+        ]
+      },
+      {
+        time:"11:00", title:"Созвон. Статус по спринту",
+        narrative:"На созвоне тимлид просит коротко рассказать, что происходит с багом и как это повлияет на остальные задачи спринта.",
+        choices:[
+          {label:"Честно сказать, что баг займёт остаток дня и другие задачи сдвинутся", effects:{trust:10, reputation:4, stress:5},
+           consequence:"Команда уважает честность, но менеджер продукта явно расстроен переносом сроков."},
+          {label:"Пообещать успеть всё в срок, разобравшись с багом параллельно", effects:{stress:15, energy:-10, reputation:-5},
+           consequence:"На созвоне все спокойны. Но вечером становится ясно, что обещание было слишком оптимистичным."}
+        ]
+      },
+      {
+        time:"13:30", title:"Код-ревью коллеги",
+        narrative:"Коллега прислал pull request с новой фичей. У тебя есть 25 секунд, чтобы бегло расставить его комментарии по приоритету — что действительно критично поправить перед мержем, а что можно оставить на потом.",
+        task:{
+          type:"rank",
+          label:"Перетащи карточки от самого критичного комментария к наименее важному",
+          timeLimit:25,
+          items:[
+            {id:"security", label:"Пароль хранится в открытом виде", desc:"Потенциальная уязвимость в коде"},
+            {id:"naming", label:"Неудачное имя переменной", desc:"Работает корректно, но сбивает с толку"},
+            {id:"nulls", label:"Не обработан пустой ответ от API", desc:"Может привести к падению приложения"},
+            {id:"style", label:"Не по код-стайлу проекта", desc:"Отступы и форматирование"}
+          ],
+          idealOrder:["security","nulls","naming","style"],
+          resultText:{
+            high:"Ты почти идеально расставил приоритеты — коллега сразу видит, что чинить в первую очередь.",
+            mid:"В целом приоритеты верны, но один важный момент оказался ниже, чем следовало бы.",
+            low:"Порядок далёк от реальной критичности — есть риск, что серьёзная проблема потеряется среди мелких."
+          }
+        }
+      },
+      {
+        time:"16:00", title:"Планирование недели",
+        narrative:"Тимлид просит помочь распределить оставшееся до конца недели время команды между тремя направлениями работы.",
+        task:{
+          type:"allocate",
+          label:"Распредели рабочее время команды на неделю (в сумме должно быть 100%)",
+          total:100,
+          items:[
+            {id:"bugs", label:"Исправление багов", desc:"Стабилизация текущего релиза"},
+            {id:"feature", label:"Новая фича", desc:"Продвижение по плану продукта"},
+            {id:"debt", label:"Технический долг", desc:"Рефакторинг и покрытие тестами"}
+          ],
+          effectsPerPercent:{
+            bugs:{trust:0.06, stress:-0.03},
+            feature:{reputation:0.08, stress:0.05},
+            debt:{experience:0.1, energy:-0.03}
+          },
+          resultText:"Тимлид принимает твоё распределение — команда будет следовать этому плану всю неделю."
+        },
+        choices:[
+          {label:"Отстоять время на технический долг перед менеджером продукта", effects:{reputation:8, trust:6, stress:8},
+           consequence:"Команда благодарна за заботу о качестве кода. Менеджер продукта не в восторге от замедления по фичам."},
+          {label:"Согласиться отдать всё время новым фичам", effects:{stress:-5, reputation:-4, trust:-6},
+           consequence:"Менеджер продукта доволен скоростью. Команда тихо ворчит — код становится всё сложнее поддерживать."}
+        ]
+      },
+      {
+        time:"19:00", title:"Конец дня. Ретроспектива",
+        narrative:"День закончен. На короткой ретроспективе нужно решить, стоит ли поднимать вопрос о том, что баг возник из-за спешки с релизом.",
+        choices:[
+          {label:"Открыто сказать, что причина — нехватка времени на тестирование", effects:{trust:12, reputation:5, stress:6},
+           consequence:"Команда соглашается пересмотреть процесс тестирования. Обсуждение выходит неудобным, но полезным."},
+          {label:"Обойтись без резких формулировок, чтобы не создавать напряжение", effects:{stress:-6, trust:-4},
+           consequence:"Атмосфера остаётся спокойной, но проблема, скорее всего, повторится в следующем спринте."}
+        ]
+      }
+    ],
+    card:{
+      subtitle:"Логика, код-ревью и постоянный баланс между скоростью и качеством.",
+      salaryAvg:"80 000 – 300 000 ₸*", salaryJ:"55 000 – 100 000 ₸", salaryM:"130 000 – 220 000 ₸", salarySr:"300 000+ ₸",
+      salaryBars:[{l:"Junior", v:33},{l:"Middle", v:66},{l:"Senior", v:100}],
+      market:"Высокий спрос, особенно на опытных специалистов", aiRisk:"Средний — рутинный код автоматизируется, архитектурные решения остаются за человеком", remote:"Практически всегда возможен",
+      education:"Высшее не обязательно, но профильное образование помогает", studyYears:"1–4 года / курсы и буткемпы",
+      hard:["Алгоритмы и структуры данных","Один или несколько языков программирования","Работа с базами данных","Системы контроля версий"],
+      soft:["Работа в команде","Умение объяснять техническое простыми словами","Управление временем","Внимание к деталям"],
+      unis:["КБТУ — Информационные системы","НИУ ВШЭ — Программная инженерия","AITU — Computer Science"],
+      unisForeign:["ETH Zurich — Computer Science","Carnegie Mellon University"],
+      courses:["freeCodeCamp","CS50 — Harvard","Stepik — Алгоритмы"],
+      internships:["Стажировки в продуктовых IT-компаниях","Открытые опенсорс-проекты"],
+      programs:["Google Summer of Code","JetBrains Internship"],
+      companies:["Продуктовые IT-компании","Аутсорс и аутстафф-студии","Стартапы"],
+      growth:"Junior Developer → Middle → Senior → Tech Lead / Architect",
+      pros:["Высокий потолок дохода","Гибкий график и удалёнка","Постоянное развитие и новые задачи"],
+      cons:["Высокая конкуренция на входе","Нужно постоянно догонять новые технологии","Риск выгорания при плотных дедлайнах"],
+      demand:"Высокая", related:["QA-инженер","Data Analyst","DevOps-инженер","Продуктовый менеджер"]
+    }
+  },
+  architecture:{
+    name:"Архитектурное бюро", role:"Архитектор", accent:"#C1694A", tint:"linear-gradient(160deg,#EFE3C8,#DDC79E)",
+    icon:iconArch,
+    playable:true,
+    workspace:[
+      {icon:"📐", from:"Инженер-конструктор", text:"Проверь нагрузку на несущую стену в новой версии проекта — есть сомнения."},
+      {icon:"💬", from:"Партнёр бюро", text:"Клиент хочет увидеть 3D-визуализацию фасада уже сегодня, а не завтра."},
+      {icon:"📅", from:"Календарь", text:"Через 3 дня — сдача документации в градостроительный отдел."}
+    ],
+    stages:[
+      {
+        time:"09:00", title:"Утро. Новый бриф от клиента",
+        narrative:"Клиент прислал правки к жилому комплексу: он хочет больше света в квартирах, но при этом просит не увеличивать бюджет ни на тенге. Ты открываешь материалы, чтобы понять, что вообще возможно.",
+        task:{
+          type:"inspect",
+          label:"Изучи материалы проекта, прежде чем решить, с чего начать",
+          items:[
+            {icon:"📄", title:"Смета проекта", body:"Бюджет уже распределён почти полностью — свободных средств на дорогое остекление нет."},
+            {icon:"📐", title:"Чертежи фасада", body:"Существующая планировка позволяет увеличить окна только на части квартир без изменения несущих конструкций."},
+            {icon:"💬", title:"Письмо клиента", body:"«Мне важно, чтобы в гостиных было светло, это ключевая просьба будущих жильцов на встрече»."}
+          ],
+          reward:{experience:2}
+        },
+        choices:[
+          {label:"Предложить точечное решение только для гостиных, уложившись в бюджет", effects:{reputation:8, trust:6, energy:-10, experience:5},
+           consequence:"Клиент доволен, что ты нашёл компромисс без превышения сметы. Но часть команды считает решение половинчатым."},
+          {label:"Настоять на полном пересмотре фасада и увеличении бюджета", effects:{stress:10, reputation:-3, experience:8},
+           consequence:"Идея архитектурно сильнее, но клиент раздражён разговором о дополнительных расходах, которых не планировал."}
+        ]
+      },
+      {
+        time:"11:00", title:"Совещание. Спор с конструктором",
+        narrative:"Инженер-конструктор настаивает, что предложенное тобой остекление создаёт риск для несущей стены. У тебя есть 25 секунд, чтобы быстро расставить пункты его претензий по важности, прежде чем отвечать на планёрке.",
+        task:{
+          type:"rank",
+          label:"Перетащи карточки от самого критичного риска к наименее важному",
+          timeLimit:25,
+          items:[
+            {id:"load", label:"Перераспределение нагрузки на стену", desc:"Может повлиять на устойчивость всего этажа"},
+            {id:"cost", label:"Удорожание материалов остекления", desc:"Незначительно превышает изначальную смету"},
+            {id:"norms", label:"Несоответствие теплотехническим нормам", desc:"Нужно пересчитать утепление фасада"},
+            {id:"aesthetics", label:"Изменение внешнего вида фасада", desc:"Отличается от согласованной ранее концепции"}
+          ],
+          idealOrder:["load","norms","cost","aesthetics"],
+          resultText:{
+            high:"Ты расставил риски почти так же, как это сделал бы опытный конструктор — команда сразу видит, с чего начинать пересчёт.",
+            mid:"Порядок в целом верный, но один важный технический риск оказался ниже, чем следовало бы.",
+            low:"Приоритеты расставлены далеко от реальной критичности — есть риск не заметить серьёзную конструктивную проблему вовремя."
+          }
+        }
+      },
+      {
+        time:"14:00", title:"Звонок с подрядчиком",
+        narrative:"Подрядчик сообщает, что материал для облицовки, который ты заложил в проект, подорожал на 20% и его поставка задерживается на месяц. Нужно ответить ему, выбрав тон разговора.",
+        task:{
+          type:"tone",
+          label:"Выбери тон ответа подрядчику",
+          options:[
+            {id:"empathy", label:"Понимающий", effects:{trust:5, energy:-2}, text:"Подрядчик ценит спокойный тон и сам предлагает варианты решения проблемы."},
+            {id:"data", label:"На языке цифр и сроков", effects:{reputation:5}, text:"Чёткие цифры и сроки в разговоре звучат профессионально и организованно."},
+            {id:"assertive", label:"Требовательный", effects:{stress:5, reputation:3, trust:-4}, text:"Подрядчик соглашается ускориться, но отношения становятся более напряжёнными."}
+          ]
+        },
+        choices:[
+          {label:"Найти альтернативный материал в том же бюджете", effects:{reputation:8, energy:-15, stress:8, experience:8},
+           consequence:"Ты находишь достойную замену, проект не срывается по срокам. Но поиск альтернатив отнимает почти весь день."},
+          {label:"Согласиться на удорожание и сдвиг сроков", effects:{trust:5, reputation:-6, stress:-4},
+           consequence:"Подрядчик доволен, отношения остаются ровными. Но клиенту придётся сообщить неприятную новость о задержке."}
+        ]
+      },
+      {
+        time:"16:30", title:"Распределение недели команды",
+        narrative:"Партнёр бюро просит помочь распределить оставшееся до дедлайна время команды между тремя направлениями работы над проектом.",
+        task:{
+          type:"allocate",
+          label:"Распредели рабочее время команды до сдачи проекта (в сумме должно быть 100%)",
+          total:100,
+          items:[
+            {id:"docs", label:"Подготовка документации", desc:"Пакет для градостроительного отдела"},
+            {id:"visual", label:"3D-визуализация для клиента", desc:"Наглядное представление фасада"},
+            {id:"fix", label:"Пересчёт конструктива", desc:"Устранение риска с несущей стеной"}
+          ],
+          effectsPerPercent:{
+            docs:{trust:0.05, reputation:0.03},
+            visual:{reputation:0.08, energy:-0.02},
+            fix:{trust:0.09, stress:-0.02}
+          },
+          resultText:"Партнёр принимает твоё распределение — команда будет следовать этому плану до самой сдачи."
+        },
+        choices:[
+          {label:"Настоять на приоритете пересчёта конструктива перед визуализацией", effects:{trust:10, reputation:4, stress:6},
+           consequence:"Партнёр соглашается — безопасность важнее красивой презентации. Клиент немного разочарован задержкой визуализации."},
+          {label:"Сначала подготовить эффектную визуализацию для клиента", effects:{reputation:8, trust:-6, stress:-2},
+           consequence:"Клиент в восторге от картинки. Но команда конструкторов недовольна, что их работу отодвинули на потом."}
+        ]
+      },
+      {
+        time:"19:00", title:"Конец дня. Презентация партнёрам",
+        narrative:"День завершается коротким разбором у партнёров бюро: как прошёл день и что стоит учесть в проекте на будущее.",
+        choices:[
+          {label:"Открыто рассказать обо всех сложностях дня и предложенных решениях", effects:{trust:12, reputation:8, energy:-8},
+           consequence:"Партнёры ценят прозрачность и предлагают дополнительную поддержку по проекту на следующей неделе."},
+          {label:"Кратко доложить только о результатах, не вдаваясь в детали проблем", effects:{stress:-6, trust:-5},
+           consequence:"Встреча проходит быстро и спокойно, но партнёры узнают о реальных сложностях проекта позже, чем стоило бы."}
+        ]
+      }
+    ],
+    card:{
+      subtitle:"Баланс между эстетикой, инженерией и бюджетом клиента — в каждом проекте заново.",
+      salaryAvg:"85 000 – 260 000 ₸*", salaryJ:"55 000 – 90 000 ₸", salaryM:"120 000 – 190 000 ₸", salarySr:"260 000+ ₸",
+      salaryBars:[{l:"Junior", v:32},{l:"Middle", v:62},{l:"Senior", v:100}],
+      market:"Стабильный спрос в крупных городах, зависит от строительной активности", aiRisk:"Средний — генеративные инструменты ускоряют черновые эскизы, но не заменяют инженерные и творческие решения", remote:"Частично возможен, но встречи и стройплощадка требуют присутствия",
+      education:"Высшее архитектурное образование, 5–6 лет", studyYears:"5–6 лет",
+      hard:["Проектирование в CAD/BIM","Строительные нормы и стандарты","Расчёт конструкций","3D-визуализация"],
+      soft:["Пространственное мышление","Переговоры с клиентами","Работа с командой инженеров","Тайм-менеджмент"],
+      unis:["МАРХИ","КазГАСА","НИУ МГСУ"],
+      unisForeign:["ETH Zurich — Architecture","Bartlett School of Architecture (UCL)"],
+      courses:["Coursera — Autodesk Revit","Stepik — Основы BIM-проектирования"],
+      internships:["Стажировки в архитектурных бюро","Практика на строительных объектах"],
+      programs:["Erasmus+ Architecture Exchange"],
+      companies:["Архитектурные бюро","Девелоперские компании","Государственные проектные институты"],
+      growth:"Junior Architect → Architect → Ведущий архитектор → Партнёр бюро",
+      pros:["Видимый и долговечный результат труда","Сочетание творчества и точных расчётов","Разнообразие проектов"],
+      cons:["Долгий путь от идеи до реализации","Зависимость от бюджета и решений клиента","Высокая ответственность за безопасность конструкций"],
+      demand:"Средняя", related:["Дизайнер интерьера","Инженер-конструктор","Градостроитель","Ландшафтный архитектор"]
+    }
+  },
+  court:{
+    name:"Суд", role:"Юрист", accent:"#6B6255", tint:"linear-gradient(160deg,#E7E1D4,#CFC5AF)",
+    icon:iconCourt,
+    playable:true,
+    workspace:[
+      {icon:"📁", from:"Секретарь суда", text:"Заседание по делу Ержанова перенесено на 13:00, документы уже у тебя на столе."},
+      {icon:"💬", from:"Коллега по коллегии", text:"Слышал, что у тебя сложное дело сегодня — если нужна помощь с прецедентами, пиши."},
+      {icon:"📧", from:"Клиент", text:"Очень переживаю из-за сегодняшнего заседания, напишите, пожалуйста, как всё прошло."}
+    ],
+    stages:[
+      {
+        time:"08:30", title:"Утро. Подготовка к заседанию",
+        narrative:"Через несколько часов — заседание по спорному делу о нарушении договора. Ты садишься за стол, чтобы в последний раз пройтись по материалам дела.",
+        task:{
+          type:"inspect",
+          label:"Изучи материалы дела, прежде чем решить стратегию защиты",
+          items:[
+            {icon:"📄", title:"Договор сторон", body:"Пункт о сроках исполнения сформулирован нечётко — это можно использовать в пользу твоего клиента."},
+            {icon:"📋", title:"Показания свидетеля", body:"Свидетель со стороны оппонента может неосознанно противоречить собственным более ранним заявлениям."},
+            {icon:"⚖️", title:"Похожее прошлое дело", body:"В похожем деле суд ранее принял решение не в пользу истца — это может стать полезным прецедентом."}
+          ],
+          reward:{experience:2}
+        },
+        choices:[
+          {label:"Построить защиту на нечёткости формулировок договора", effects:{reputation:6, experience:8, stress:6},
+           consequence:"Аргумент выглядит убедительно, но требует уверенного выступления — ставки в заседании становятся выше."},
+          {label:"Сделать акцент на противоречиях в показаниях свидетеля", effects:{reputation:4, trust:5, stress:4},
+           consequence:"Аргумент безопаснее, но менее эффектный — если свидетель выкрутится, время окажется потрачено впустую."}
+        ]
+      },
+      {
+        time:"11:00", title:"Звонок клиента перед заседанием",
+        narrative:"Клиент, очень встревоженный, звонит перед самым заседанием и просит рассказать честно, каковы шансы на успех.",
+        choices:[
+          {label:"Честно объяснить сильные и слабые стороны дела", effects:{trust:12, reputation:4, stress:6},
+           consequence:"Клиент немного нервничает, услышав правду, но заходит в зал суда с реалистичными ожиданиями."},
+          {label:"Успокоить клиента и сказать, что дело почти выиграно", effects:{trust:-6, stress:-4},
+           consequence:"Клиент заходит спокойным, но если что-то пойдёт не так, разочарование будет куда сильнее."}
+        ]
+      },
+      {
+        time:"13:00", title:"Заседание. Перекрёстный допрос",
+        narrative:"На заседании у тебя есть возможность задать свидетелю оппонента несколько вопросов. Судья ограничивает время — нужно быстро сопоставить факты из дела с вопросами, которые стоит задать.",
+        task:{
+          type:"match",
+          label:"Сопоставь противоречие в деле с вопросом, который стоит задать свидетелю",
+          left:[
+            {id:"p1", label:"Свидетель утверждает, что был на месте события лично"},
+            {id:"p2", label:"Свидетель ссылается на документ, которого нет в деле"},
+            {id:"p3", label:"Свидетель путается в датах событий"}
+          ],
+          right:[
+            {id:"c1", forId:"p1", label:"«Кто ещё может подтвердить ваше присутствие там?»"},
+            {id:"c2", forId:"p2", label:"«Можете предоставить суду этот документ?»"},
+            {id:"c3", forId:"p3", label:"«Уточните точную дату — вы уверены в ней?»"}
+          ],
+          onComplete:{effects:{experience:8, reputation:5}, text:"Судья и присутствующие замечают, насколько точно выстроен допрос — позиция твоего клиента заметно укрепляется."},
+          onMistake:{effects:{stress:4}}
+        },
+        choices:[
+          {label:"Дожимать свидетеля до полного признания противоречий", effects:{reputation:10, stress:15, trust:5},
+           consequence:"Позиция клиента усиливается на глазах у судьи. Но давление в зале суда чувствуют все, включая тебя."},
+          {label:"Остановиться, обозначив противоречие один раз", effects:{stress:-6, reputation:-3},
+           consequence:"Заседание проходит спокойнее, но эффект от твоих вопросов оказывается не таким сильным, как мог бы быть."}
+        ]
+      },
+      {
+        time:"16:00", title:"Перерыв. Предложение мирового соглашения",
+        narrative:"В перерыве представитель оппонента неожиданно предлагает мировое соглашение на условиях чуть хуже, чем твой клиент рассчитывал изначально.",
+        choices:[
+          {label:"Рекомендовать клиенту принять соглашение и закрыть дело сейчас", effects:{trust:8, stress:-8, reputation:2},
+           consequence:"Клиент получает гарантированный результат без риска. Часть суммы, впрочем, теряется по сравнению с идеальным исходом."},
+          {label:"Рекомендовать отклонить предложение и продолжить заседание", effects:{stress:10, reputation:6, trust:-3},
+           consequence:"Ты веришь в более сильную позицию клиента в суде, но теперь весь исход дела зависит от решения судьи."}
+        ]
+      },
+      {
+        time:"18:00", title:"Конец дня. Разговор с коллегией",
+        narrative:"День почти закончен. Коллеги по коллегии просят коротко поделиться, как прошло заседание и что можно было сделать иначе.",
+        choices:[
+          {label:"Честно разобрать свои ошибки и удачные решения при коллегах", effects:{trust:10, reputation:6, energy:-8},
+           consequence:"Коллеги ценят открытость и предлагают помощь с апелляцией, если она понадобится."},
+          {label:"Кратко доложить об итоге, не вдаваясь в детали", effects:{stress:-5, trust:-4},
+           consequence:"День заканчивается быстро, но никто из коллег не может подсказать, что стоило сделать иначе."}
+        ]
+      }
+    ],
+    card:{
+      subtitle:"Аргументация, факты и хладнокровие под давлением зала суда.",
+      salaryAvg:"90 000 – 280 000 ₸*", salaryJ:"60 000 – 95 000 ₸", salaryM:"130 000 – 210 000 ₸", salarySr:"280 000+ ₸",
+      salaryBars:[{l:"Junior", v:33},{l:"Middle", v:63},{l:"Senior", v:100}],
+      market:"Стабильный спрос, особенно на специалистов по узким отраслям права", aiRisk:"Низкий — рутинный анализ документов автоматизируется, но представительство в суде остаётся за человеком", remote:"Частично возможен для консультаций, заседания требуют присутствия",
+      education:"Высшее юридическое, 4–5 лет + стажировка для допуска к адвокатской практике", studyYears:"5–7 лет",
+      hard:["Гражданское и процессуальное право","Анализ договоров","Подготовка исковых заявлений","Судебная риторика"],
+      soft:["Аргументация","Хладнокровие под давлением","Внимание к деталям","Публичные выступления"],
+      unis:["КазНУ им. Аль-Фараби — Юридический факультет","МГУ — Юридический факультет","НУ — School of Law"],
+      unisForeign:["Harvard Law School","University of Oxford — Law"],
+      courses:["Coursera — Introduction to International Criminal Law","Stepik — Основы гражданского права"],
+      internships:["Стажировки в юридических фирмах","Практика в судах и прокуратуре"],
+      programs:["Международные стажировки при юрфирмах"],
+      companies:["Юридические фирмы","Корпоративные юридические отделы","Государственные органы"],
+      growth:"Помощник юриста → Юрист → Старший юрист → Партнёр",
+      pros:["Высокий социальный статус профессии","Интеллектуально насыщенная работа","Возможность специализации в разных отраслях"],
+      cons:["Высокий уровень стресса на заседаниях","Долгий путь к самостоятельной практике","Ответственность за судьбу клиента"],
+      demand:"Средняя", related:["Нотариус","Юрисконсульт","Медиатор","Комплаенс-специалист"]
+    }
+  },
+  tv:{
+    name:"Телестудия", role:"Ведущий / продюсер", accent:"#7FA0A6", tint:"linear-gradient(160deg,#DDE8EA,#B9D0D2)",
+    icon:iconTv,
+    playable:true,
+    workspace:[
+      {icon:"🎙️", from:"Режиссёр эфира", text:"Гость сегодняшнего выпуска подтвердил приезд, но задержится на 15 минут."},
+      {icon:"💬", from:"Редактор новостей", text:"Только что пришла срочная новость — возможно, придётся менять порядок сюжетов в эфире."},
+      {icon:"📅", from:"Календарь", text:"Завтра съёмка спецвыпуска — сценарий нужно согласовать сегодня вечером."}
+    ],
+    stages:[
+      {
+        time:"08:00", title:"Утро. Планирование эфира",
+        narrative:"До прямого эфира несколько часов. Тебе нужно решить порядок сюжетов и понять, что из материалов действительно готово.",
+        task:{
+          type:"inspect",
+          label:"Проверь материалы к эфиру, прежде чем решить порядок сюжетов",
+          items:[
+            {icon:"📰", title:"Сюжет об экономике", body:"Материал готов полностью, но точность нескольких цифр не была окончательно перепроверена."},
+            {icon:"🎥", title:"Интервью с экспертом", body:"Съёмка прошла хорошо, но требует срочного монтажа — на это нужно ещё около часа."},
+            {icon:"📢", title:"Срочная новость дня", body:"Появилась минуту назад, факты пока подтверждены только одним источником."}
+          ],
+          reward:{experience:2}
+        },
+        choices:[
+          {label:"Перестроить эфир под срочную новость, несмотря на риск неполной проверки", effects:{reputation:8, stress:12, experience:8},
+           consequence:"Эфир получается острым и своевременным. Но команда переживает, что информация подтверждена не полностью."},
+          {label:"Оставить изначальный план и обозначить новость коротко, дав время на проверку", effects:{trust:8, stress:-4, reputation:-3},
+           consequence:"Эфир выходит взвешенным и точным, но зрители в соцсетях уже пишут, что канал не успевает за событиями."}
+        ]
+      },
+      {
+        time:"10:30", title:"Прямой эфир. Гость задерживается",
+        narrative:"До эфира пять минут, а гость выпуска ещё не приехал. Режиссёр эфира ждёт твоего решения.",
+        choices:[
+          {label:"Начать эфир с других сюжетов и включить гостя, когда он приедет", effects:{reputation:6, stress:8, energy:-6},
+           consequence:"Эфир проходит гладко, зрители почти не замечают перестановки. Гостю позже придётся объяснять зрителям причину опоздания."},
+          {label:"Задержать начало эфира на несколько минут ради гостя", effects:{trust:-6, stress:10, reputation:-4},
+           consequence:"Гость успевает приехать вовремя, но задержка эфира вызывает недовольство у технической команды и части зрителей."}
+        ]
+      },
+      {
+        time:"13:00", title:"Интервью. Неудобный вопрос",
+        narrative:"В прямом эфире гость уходит от острого вопроса, который зрители явно ждут. У тебя есть момент, чтобы решить тон, которым продолжить интервью.",
+        task:{
+          type:"tone",
+          label:"Выбери тон, которым продолжить интервью",
+          options:[
+            {id:"empathy", label:"Мягкий, тактичный", effects:{trust:6}, text:"Гость расслабляется и отвечает чуть подробнее, чувствуя, что его не загоняют в угол."},
+            {id:"data", label:"На фактах и цифрах", effects:{reputation:6}, text:"Ты приводишь конкретные данные — интервью выглядит убедительным и профессиональным."},
+            {id:"assertive", label:"Настойчивый, прямой", effects:{stress:6, reputation:4, trust:-4}, text:"Гость вынужден ответить прямее, но атмосфера в студии заметно накаляется."}
+          ]
+        },
+        choices:[
+          {label:"Задать острый вопрос повторно, добиваясь прямого ответа", effects:{reputation:10, stress:14, trust:4},
+           consequence:"Зрители в восторге от смелого интервью, оно быстро расходится в соцсетях. Гость после эфира высказывает недовольство продюсеру."},
+          {label:"Мягко перевести разговор на следующую тему", effects:{stress:-6, trust:6, reputation:-4},
+           consequence:"Интервью проходит спокойно, но часть зрителей в комментариях отмечает, что важный вопрос остался без ответа."}
+        ]
+      },
+      {
+        time:"16:00", title:"Монтаж. Распределение времени до вечернего выпуска",
+        narrative:"До вечернего выпуска несколько часов, и команде монтажа нужно понять, куда направить оставшееся время.",
+        task:{
+          type:"allocate",
+          label:"Распредели время команды до вечернего эфира (в сумме должно быть 100%)",
+          total:100,
+          items:[
+            {id:"edit", label:"Монтаж дневных сюжетов", desc:"Подготовка готового материала к эфиру"},
+            {id:"factcheck", label:"Проверка фактов срочной новости", desc:"Подтверждение из дополнительных источников"},
+            {id:"promo", label:"Промо-ролик к спецвыпуску", desc:"Анонс завтрашней программы"}
+          ],
+          effectsPerPercent:{
+            edit:{reputation:0.06, energy:-0.02},
+            factcheck:{trust:0.1, stress:-0.02},
+            promo:{reputation:0.05, stress:0.03}
+          },
+          resultText:"Команда следует твоему распределению времени — это скажется на качестве вечернего эфира."
+        },
+        choices:[
+          {label:"Отдать приоритет проверке фактов срочной новости", effects:{trust:10, reputation:4, stress:4},
+           consequence:"Вечерний эфир выходит без единой фактической ошибки. Промо-ролик к спецвыпуску приходится сократить."},
+          {label:"Сделать акцент на ярком промо-ролике для завтрашнего спецвыпуска", effects:{reputation:8, trust:-6, stress:-2},
+           consequence:"Промо получается ярким и привлекает внимание. Но один из фактов в вечернем эфире позже приходится опровергать."}
+        ]
+      },
+      {
+        time:"20:00", title:"Конец дня. Разбор эфира с командой",
+        narrative:"День почти окончен. На коротком разборе команда хочет понять, что сработало хорошо, а что стоит изменить завтра.",
+        choices:[
+          {label:"Открыто обсудить все решения дня, включая спорные", effects:{trust:12, reputation:6, energy:-8},
+           consequence:"Команда ценит честный разбор и предлагает свои идеи для завтрашнего эфира."},
+          {label:"Похвалить команду и закрыть день без подробного разбора", effects:{stress:-6, trust:-4},
+           consequence:"Атмосфера в команде остаётся лёгкой, но повторяющиеся ошибки могут проявиться снова завтра."}
+        ]
+      }
+    ],
+    card:{
+      subtitle:"Скорость, харизма и постоянное давление прямого эфира.",
+      salaryAvg:"75 000 – 240 000 ₸*", salaryJ:"50 000 – 85 000 ₸", salaryM:"110 000 – 180 000 ₸", salarySr:"240 000+ ₸",
+      salaryBars:[{l:"Junior", v:30},{l:"Middle", v:58},{l:"Senior", v:100}],
+      market:"Умеренный спрос, конкуренция высока на федеральных каналах", aiRisk:"Средний — автоматизация монтажа растёт, но живой эфир и харизма ведущего остаются незаменимыми", remote:"Ограниченно возможен для продюсирования, эфир требует присутствия в студии",
+      education:"Высшее по журналистике или медиакоммуникациям желательно, но не обязательно", studyYears:"3–4 года / практика",
+      hard:["Монтаж и работа с эфирным оборудованием","Журналистские стандарты и фактчекинг","Сценарное written","Публичная речь"],
+      soft:["Харизма и уверенность в кадре","Быстрая реакция","Стрессоустойчивость","Работа в команде под дедлайн"],
+      unis:["МГУ — Факультет журналистики","КазНУ — Журналистика и медиакоммуникации"],
+      unisForeign:["Columbia Journalism School","City, University of London — Journalism"],
+      courses:["Coursera — Journalism Skills","Stepik — Основы монтажа видео"],
+      internships:["Стажировки на телеканалах","Студенческие медиапроекты"],
+      programs:["Международные журналистские обмены"],
+      companies:["Телеканалы","Продакшн-студии","Стриминговые медиа"],
+      growth:"Ассистент продюсера → Ведущий/Продюсер → Шеф-редактор → Директор канала",
+      pros:["Публичность и узнаваемость","Динамичная, разнообразная работа","Возможность влиять на общественное мнение"],
+      cons:["Высокая конкуренция за эфирное время","Ненормированный график, зависимость от новостей","Публичное давление и критика в соцсетях"],
+      demand:"Средняя", related:["Журналист","Редактор","SMM-продюсер","Сценарист"]
+    }
+  },
+  lab:{
+    name:"Лаборатория", role:"Учёный", accent:"#8FA07E", tint:"linear-gradient(160deg,#DFE9DA,#BFD2B5)",
+    icon:iconLab,
+    playable:true,
+    workspace:[
+      {icon:"🧪", from:"Лаборант", text:"Реагенты для сегодняшнего эксперимента доставлены, но партия немного отличается от обычной."},
+      {icon:"💬", from:"Научный руководитель", text:"Не забудь про черновик статьи — рецензенты ждут ответ до конца недели."},
+      {icon:"📧", from:"Грантовый фонд", text:"Промежуточный отчёт по гранту нужно подать через две недели."}
+    ],
+    stages:[
+      {
+        time:"09:00", title:"Утро. Странные результаты",
+        narrative:"Ты проверяешь результаты вчерашнего эксперимента и видишь аномалию — данные заметно отличаются от ожидаемых. Нужно разобраться, прежде чем продолжать исследование.",
+        task:{
+          type:"inspect",
+          label:"Изучи данные и условия эксперимента, прежде чем решить, что делать дальше",
+          items:[
+            {icon:"📊", title:"График результатов", body:"Один из образцов показывает результат, сильно выходящий за пределы обычной погрешности."},
+            {icon:"🌡️", title:"Журнал условий эксперимента", body:"Вчера температура в лаборатории была немного выше обычной из-за неисправности кондиционера."},
+            {icon:"🧪", title:"Партия реагентов", body:"Новая партия реагента от поставщика отличается номером серии от предыдущих экспериментов."}
+          ],
+          reward:{experience:2}
+        },
+        choices:[
+          {label:"Полностью повторить эксперимент с контролем всех условий", effects:{reputation:8, energy:-12, experience:10, stress:6},
+           consequence:"Ты получаешь надёжные данные, но эксперимент откладывается на день, и это сдвигает сроки исследования."},
+          {label:"Списать аномалию на погрешность и продолжить по плану", effects:{stress:-6, reputation:-6, experience:2},
+           consequence:"Ты экономишь время сегодня, но сомнение в достоверности данных остаётся и может всплыть позже, на этапе публикации."}
+        ]
+      },
+      {
+        time:"11:00", title:"Совещание. Разговор с руководителем",
+        narrative:"Научный руководитель интересуется прогрессом по гранту и хочет понять, стоит ли упоминать аномалию в промежуточном отчёте.",
+        choices:[
+          {label:"Честно рассказать об аномалии и предложенном плане перепроверки", effects:{trust:12, reputation:6, stress:6},
+           consequence:"Руководитель ценит прозрачность и предлагает дополнительное время на перепроверку данных."},
+          {label:"Не упоминать аномалию, пока не появится больше ясности", effects:{stress:-5, trust:-6},
+           consequence:"Разговор проходит легче, но если аномалия окажется важной, придётся объяснять, почему о ней не сказали раньше."}
+        ]
+      },
+      {
+        time:"14:00", title:"Работа. Сопоставление гипотез",
+        narrative:"Пока перепроверка идёт, у тебя есть время систематизировать возможные причины аномалии, сопоставив каждую с соответствующим способом её проверки.",
+        task:{
+          type:"match",
+          label:"Сопоставь возможную причину аномалии со способом её проверки",
+          left:[
+            {id:"p1", label:"Неисправность оборудования"},
+            {id:"p2", label:"Отличие в партии реагентов"},
+            {id:"p3", label:"Отклонение температуры в лаборатории"}
+          ],
+          right:[
+            {id:"c1", forId:"p1", label:"Калибровка прибора перед повтором"},
+            {id:"c2", forId:"p2", label:"Сравнение с образцом из старой партии"},
+            {id:"c3", forId:"p3", label:"Повтор эксперимента при контролируемой температуре"}
+          ],
+          onComplete:{effects:{experience:8, reputation:4}, text:"Систематизация гипотез помогает быстрее найти реальную причину аномалии в повторном эксперименте."},
+          onMistake:{effects:{stress:3}}
+        },
+        choices:[
+          {label:"Проверить все три гипотезы параллельно, несмотря на нагрузку", effects:{experience:10, energy:-15, stress:10},
+           consequence:"Причина аномалии находится значительно быстрее. Но день выматывает — параллельная работа требует полной концентрации."},
+          {label:"Проверять гипотезы по одной, начиная с самой вероятной", effects:{stress:-4, experience:6, energy:-6},
+           consequence:"Работа идёт спокойнее и системнее, но ответ на вопрос об аномалии будет получен позже, чем хотелось бы."}
+        ]
+      },
+      {
+        time:"17:00", title:"Работа над статьёй",
+        narrative:"Рецензенты научного журнала прислали замечания к твоей статье. Нужно решить, как распределить оставшееся до дедлайна время между правками.",
+        task:{
+          type:"allocate",
+          label:"Распредели оставшееся время до дедлайна статьи (в сумме должно быть 100%)",
+          total:100,
+          items:[
+            {id:"data", label:"Пересчёт и уточнение данных", desc:"С учётом найденной сегодня аномалии"},
+            {id:"text", label:"Переработка текста статьи", desc:"Ответ на замечания рецензентов"},
+            {id:"charts", label:"Обновление графиков и визуализаций", desc:"Наглядное представление результатов"}
+          ],
+          effectsPerPercent:{
+            data:{trust:0.09, reputation:0.03},
+            text:{reputation:0.07, stress:0.02},
+            charts:{reputation:0.05, energy:-0.02}
+          },
+          resultText:"Руководитель и соавторы согласны с твоим распределением времени — статья будет дорабатываться по этому плану."
+        },
+        choices:[
+          {label:"В первую очередь пересчитать данные с учётом аномалии", effects:{trust:10, reputation:5, stress:6},
+           consequence:"Статья становится значительно надёжнее. Но переработка текста и графиков откладывается на следующий день."},
+          {label:"Сосредоточиться на тексте, отложив пересчёт данных на потом", effects:{reputation:4, trust:-6, stress:-4},
+           consequence:"Статья отправляется вовремя, но научный руководитель обеспокоен тем, что аномалия осталась неучтённой."}
+        ]
+      },
+      {
+        time:"19:30", title:"Конец дня. Разговор с коллегами",
+        narrative:"День подходит к концу. Коллеги по лаборатории интересуются, что удалось выяснить об аномалии, и стоит ли менять протокол экспериментов.",
+        choices:[
+          {label:"Поделиться всеми находками дня и предложить изменить протокол", effects:{trust:12, reputation:8, energy:-6},
+           consequence:"Коллеги благодарны за подробный разбор — протокол экспериментов будет пересмотрен для всей лаборатории."},
+          {label:"Кратко упомянуть об аномалии, не вдаваясь в детали протокола", effects:{stress:-5, trust:-5},
+           consequence:"День заканчивается быстро, но похожая аномалия рискует повториться в экспериментах коллег."}
+        ]
+      }
+    ],
+    card:{
+      subtitle:"Гипотезы, эксперименты и терпеливая проверка того, что кажется очевидным.",
+      salaryAvg:"70 000 – 220 000 ₸*", salaryJ:"45 000 – 75 000 ₸", salaryM:"100 000 – 170 000 ₸", salarySr:"220 000+ ₸",
+      salaryBars:[{l:"Junior", v:28},{l:"Middle", v:55},{l:"Senior", v:100}],
+      market:"Спрос зависит от отрасли, растёт в биотехе и материаловедении", aiRisk:"Средний — ИИ ускоряет анализ данных, но постановка экспериментов остаётся за человеком", remote:"Частично возможен для анализа данных, эксперименты требуют лаборатории",
+      education:"Высшее по естественным наукам + магистратура/аспирантура для научной карьеры", studyYears:"6–9 лет",
+      hard:["Экспериментальный дизайн","Статистический анализ данных","Работа с лабораторным оборудованием","Научное written"],
+      soft:["Критическое мышление","Терпение и внимательность","Работа в команде","Умение презентовать результаты"],
+      unis:["МГУ — Химический факультет","КазНУ — Биология и биотехнология","НИУ ВШЭ — Науки о жизни"],
+      unisForeign:["MIT — Sciences","Max Planck Institute programs"],
+      courses:["Coursera — Data Analysis for Life Sciences","Stepik — Статистика для исследователей"],
+      internships:["Стажировки в научных лабораториях","Летние исследовательские школы"],
+      programs:["DAAD Research Grants","Erasmus+ Research Exchange"],
+      companies:["Научно-исследовательские институты","Университетские лаборатории","Биотех и фармкомпании"],
+      growth:"Лаборант → Младший научный сотрудник → Научный сотрудник → Руководитель лаборатории",
+      pros:["Интеллектуально насыщенная работа","Возможность внести вклад в науку","Международное сотрудничество"],
+      cons:["Часто невысокая оплата на старте карьеры","Долгий путь до значимых результатов","Зависимость от грантового финансирования"],
+      demand:"Средняя", related:["Data Scientist","Инженер по биотехнологиям","Преподаватель вуза","Аналитик R&D"]
+    }
+  },
+  finance:{
+    name:"Финансовая компания", role:"Финансист", accent:"#C1694A", tint:"linear-gradient(160deg,#F0E4CE,#DFCBA3)",
+    icon:iconFinance,
+    playable:true,
+    workspace:[
+      {icon:"📈", from:"Аналитический отдел", text:"Рынок сегодня утром показывает неожиданную волатильность в секторе, который ты анализируешь."},
+      {icon:"💬", from:"Клиентский менеджер", text:"Крупный клиент просит срочную встречу — переживает из-за своего портфеля."},
+      {icon:"📧", from:"Комплаенс", text:"Напоминание: до конца недели нужно завершить ежеквартальную проверку отчётности."}
+    ],
+    stages:[
+      {
+        time:"08:30", title:"Утро. Резкое движение рынка",
+        narrative:"Ты открываешь терминал и видишь: акции сектора, в который вложен крупный клиентский портфель, за ночь резко просели. Нужно быстро разобраться, прежде чем клиенты начнут звонить.",
+        task:{
+          type:"inspect",
+          label:"Изучи данные рынка, прежде чем решить, как действовать",
+          items:[
+            {icon:"📉", title:"График котировок", body:"Падение затронуло весь сектор целиком, а не отдельную компанию — похоже на реакцию на макроэкономические новости."},
+            {icon:"📰", title:"Новостная лента", body:"Появилось сообщение о неожиданном решении регулятора, которое могло вызвать распродажу в секторе."},
+            {icon:"📊", title:"Портфель клиента", body:"Доля просевшего сектора в портфеле клиента заметно выше средней — риск сконцентрирован."}
+          ],
+          reward:{experience:2}
+        },
+        choices:[
+          {label:"Немедленно предложить клиенту частично перебалансировать портфель", effects:{reputation:8, trust:6, stress:10, experience:8},
+           consequence:"Клиент благодарен за оперативность, но решение о продаже активов в моменте падения рискованно и может оказаться преждевременным."},
+          {label:"Дождаться подтверждения тренда, прежде чем что-либо советовать", effects:{stress:-4, trust:-6, experience:4},
+           consequence:"Ты избегаешь поспешного решения, но клиент, увидев падение раньше твоего звонка, начинает нервничать."}
+        ]
+      },
+      {
+        time:"10:30", title:"Звонок с встревоженным клиентом",
+        narrative:"Клиент звонит в панике и просит либо продать всё немедленно, либо чётко объяснить, почему этого делать не стоит.",
+        task:{
+          type:"tone",
+          label:"Выбери тон разговора с клиентом",
+          options:[
+            {id:"empathy", label:"Успокаивающий", effects:{trust:8}, text:"Клиент чувствует поддержку и соглашается не принимать поспешных решений."},
+            {id:"data", label:"На языке цифр и статистики", effects:{reputation:6}, text:"Клиент впечатлён аргументацией на основе исторических данных о подобных просадках."},
+            {id:"assertive", label:"Уверенный и директивный", effects:{stress:5, reputation:4, trust:-4}, text:"Клиент соглашается с планом, но чувствует себя менее вовлечённым в решение."}
+          ]
+        },
+        choices:[
+          {label:"Рекомендовать переждать волатильность, опираясь на долгосрочную стратегию", effects:{trust:10, reputation:6, stress:6},
+           consequence:"Клиент соглашается подождать. Если рынок развернётся вниз ещё сильнее, ответственность за это решение будет на тебе."},
+          {label:"Согласиться на частичную продажу, чтобы снизить тревогу клиента", effects:{trust:4, reputation:-4, stress:-4},
+           consequence:"Клиент чувствует себя спокойнее прямо сейчас, но фиксирует часть убытков, которых можно было избежать."}
+        ]
+      },
+      {
+        time:"13:00", title:"Работа. Экстренное перераспределение",
+        narrative:"Руководитель отдела просит за ограниченное время расставить оставшиеся активы клиента по приоритету пересмотра — что нужно проверить в первую очередь.",
+        task:{
+          type:"rank",
+          label:"Перетащи карточки от самого срочного к наименее срочному активу для пересмотра",
+          timeLimit:20,
+          items:[
+            {id:"sector", label:"Акции просевшего сектора", desc:"Наибольшая доля в портфеле, высокий риск"},
+            {id:"bonds", label:"Государственные облигации", desc:"Стабильный актив, риск минимален"},
+            {id:"currency", label:"Валютные активы", desc:"Чувствительны к решению регулятора"},
+            {id:"other", label:"Акции других секторов", desc:"Затронуты незначительно"}
+          ],
+          idealOrder:["sector","currency","other","bonds"],
+          resultText:{
+            high:"Приоритеты расставлены почти идеально — руководитель отмечает, что портфель клиента пересмотрен максимально эффективно.",
+            mid:"В целом порядок верный, но один из активов стоило пересмотреть раньше.",
+            low:"Порядок далёк от оптимального — есть риск, что действительно рискованный актив останется без внимания дольше, чем нужно."
+          }
+        }
+      },
+      {
+        time:"16:30", title:"Совещание по итогам дня",
+        narrative:"К вечеру рынок немного стабилизировался. Руководитель отдела просит коротко доложить о принятых сегодня решениях по портфелю клиента.",
+        choices:[
+          {label:"Подробно объяснить логику всех решений, включая риски", effects:{trust:10, reputation:8, energy:-8},
+           consequence:"Руководитель ценит взвешенный подход и предлагает взять клиента в приоритетное сопровождение."},
+          {label:"Кратко доложить об итоговом результате без деталей", effects:{stress:-6, trust:-5},
+           consequence:"Совещание проходит быстро, но руководитель не до конца понимает, какими были твои реальные аргументы в течение дня."}
+        ]
+      },
+      {
+        time:"19:00", title:"Конец дня. Письмо клиенту",
+        narrative:"День завершён, рынок закрылся чуть более стабильно, чем открывался. Нужно решить, как в последнем письме клиенту подвести итог дня.",
+        choices:[
+          {label:"Написать подробный разбор дня с рекомендациями на следующую неделю", effects:{trust:12, reputation:6, energy:-10},
+           consequence:"Клиент высоко ценит подробное письмо и продолжает доверять твоему сопровождению портфеля."},
+          {label:"Отправить короткое сообщение о том, что ситуация под контролем", effects:{stress:-6, trust:-4},
+           consequence:"Клиент получает базовое успокоение, но детального понимания происходящего с его деньгами не появляется."}
+        ]
+      }
+    ],
+    card:{
+      subtitle:"Цифры, риск и умение сохранять спокойствие, когда рынок паникует.",
+      salaryAvg:"95 000 – 320 000 ₸*", salaryJ:"60 000 – 100 000 ₸", salaryM:"140 000 – 230 000 ₸", salarySr:"320 000+ ₸",
+      salaryBars:[{l:"Junior", v:30},{l:"Middle", v:62},{l:"Senior", v:100}],
+      market:"Стабильно высокий спрос в крупных городах и финансовых центрах", aiRisk:"Средний — рутинный анализ автоматизируется, но управление рисками и клиентами остаётся за человеком", remote:"Частично возможен, встречи с клиентами часто требуют присутствия",
+      education:"Высшее по финансам, экономике или смежным направлениям", studyYears:"4–6 лет",
+      hard:["Финансовое моделирование","Анализ рынков и инструментов","Управление рисками","Работа с торговыми терминалами"],
+      soft:["Хладнокровие под давлением","Коммуникация с клиентами","Аналитическое мышление","Быстрые решения"],
+      unis:["НИУ ВШЭ — Экономика и финансы","КазЭУ им. Т. Рыскулова","НУ — School of Economics"],
+      unisForeign:["London School of Economics","Wharton School"],
+      courses:["CFA Institute — Investment Foundations","Coursera — Financial Markets (Yale)"],
+      internships:["Стажировки в банках и инвесткомпаниях","Программы для студентов в брокерских компаниях"],
+      programs:["CFA Charter","FRM Certification"],
+      companies:["Банки","Инвестиционные и брокерские компании","Фонды управления активами"],
+      growth:"Junior Analyst → Financial Analyst → Portfolio Manager → Head of Investments",
+      pros:["Высокий потолок дохода","Востребованность в разных отраслях","Постоянное интеллектуальное развитие"],
+      cons:["Высокий уровень стресса при волатильности рынка","Большая ответственность за чужие деньги","Ненормированный график в кризисные периоды"],
+      demand:"Высокая", related:["Инвестиционный аналитик","Риск-менеджер","Бухгалтер","Финансовый консультант"]
+    }
+  }
+};
+
+function iconHospital(c){return `<svg class="b-icon" viewBox="0 0 52 52" fill="none"><circle cx="26" cy="26" r="24" stroke="${c}" stroke-width="2"/><path d="M26 14v24M14 26h24" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/></svg>`;}
+function iconMarketing(c){return `<svg class="b-icon" viewBox="0 0 52 52" fill="none"><path d="M10 22v8l10 3V19l-10 3Z" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 19l18-7v28l-18-7" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 33l2 8" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></svg>`;}
+function iconCode(c){return `<svg class="b-icon" viewBox="0 0 52 52" fill="none"><path d="M18 16l-11 10 11 10M34 16l11 10-11 10M30 12l-8 28" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+function iconArch(c){return `<svg class="b-icon" viewBox="0 0 52 52" fill="none"><path d="M8 44L44 8M8 8h14M8 8v14M30 44h14M44 44V30" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="16" r="4" stroke="${c}" stroke-width="2.2"/></svg>`;}
+function iconCourt(c){return `<svg class="b-icon" viewBox="0 0 52 52" fill="none"><path d="M26 10v6M14 16h24M14 16l-6 12h12l-6-12ZM38 16l-6 12h12l-6-12ZM26 16v26M16 42h20" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;}
+function iconTv(c){return `<svg class="b-icon" viewBox="0 0 52 52" fill="none"><rect x="8" y="14" width="36" height="24" rx="4" stroke="${c}" stroke-width="2.2"/><path d="M21 22l10 6-10 6V22Z" fill="${c}"/></svg>`;}
+function iconLab(c){return `<svg class="b-icon" viewBox="0 0 52 52" fill="none"><path d="M21 8h10M23 8v14l-11 20a3 3 0 0 0 2.6 4.5h22.8a3 3 0 0 0 2.6-4.5L29 22V8" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 32h16" stroke="${c}" stroke-width="2.2"/></svg>`;}
+function iconFinance(c){return `<svg class="b-icon" viewBox="0 0 52 52" fill="none"><path d="M9 40h34M14 40V26M23 40V17M32 40V22M41 40V12" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`;}
+
+const FEELING_RULES = [
+  {test:s=>s.stress>=68, text:"было много стрессовых решений"},
+  {test:s=>s.stress<35, text:"день прошёл в целом спокойно"},
+  {test:s=>s.trust>=68, text:"было много ответственного общения с людьми"},
+  {test:s=>s.reputation>=68, text:"твои решения заметно повлияли на репутацию"},
+  {test:s=>s.energy<=35, text:"пришлось работать на пределе сил"},
+  {test:s=>s.experience>=25, text:"пришлось быстро принимать нестандартные решения"},
+  {test:s=>s.reputation<45, text:"не все остались довольны твоим выбором"},
+  {test:s=>s.trust<45, text:"доверие окружающих было легко потерять"}
+];
+
+/* ===================== STATE ===================== */
+
+let state = {
+  char:null, name:"", currentProf:null, stageIndex:0,
+  stats:{stress:20, energy:100, reputation:50, trust:50, experience:0},
+  path:[], history:[]
+};
+
+const screens = ["landing","character","name","city","sim","analytics","card"];
+function goTo(id){
+  const cur = document.querySelector(".screen.active");
+  const next = document.getElementById("screen-"+id);
+  if(cur) cur.classList.remove("active");
+  next.classList.add("active");
+  state.history.push(id);
+  document.getElementById("topbar").style.display = id==="landing" ? "none" : "flex";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.getElementById("backBtn").addEventListener("click", ()=>{
+  state.history.pop();
+  const prev = state.history.pop() || "landing";
+  goTo(prev);
+});
+function scrollToHow(){document.getElementById("how-section").scrollIntoView({behavior:"smooth"});}
+
+/* ===================== CHARACTER / NAME ===================== */
+
+function selectChar(c){
+  state.char=c;
+  document.querySelectorAll(".char-card").forEach(el=>el.classList.remove("selected"));
+  document.querySelector(`.char-card[data-char="${c}"]`).classList.add("selected");
+  const btn=document.getElementById("charNextBtn");
+  btn.style.opacity=1; btn.style.pointerEvents="auto";
+}
+function confirmName(){
+  const v=document.getElementById("nameField").value.trim();
+  state.name = v || charDisplayName(state.char);
+  document.getElementById("cityGreeting").textContent = `Добро пожаловать, ${state.name}`;
+  buildCity();
+  renderCityNarrator();
+  goTo("city");
+}
+
+/* ===================== CITY ===================== */
+
+function buildCity(){
+  const grid=document.getElementById("cityGrid");
+  grid.innerHTML="";
+  Object.entries(PROFESSIONS).forEach(([key,p])=>{
+    const div=document.createElement("div");
+    div.className="building";
+    div.style.background=p.tint;
+    div.onclick=()=>enterBuilding(key);
+    div.innerHTML=`
+      <div class="b-arrow">→</div>
+      ${p.icon(p.accent)}
+      <div>
+        <div class="b-name">${p.name}</div>
+        <div class="b-tag ${p.playable?'play':'soon'}">${p.playable? 'Играть · '+p.stages.length+' этапов' : 'Скоро'}</div>
+      </div>`;
+    grid.appendChild(div);
+  });
+}
+function enterBuilding(key){
+  const p=PROFESSIONS[key];
+  if(!p.playable){
+    showToast(`«${p.name}» появится в следующем обновлении города`);
+    return;
+  }
+  startSimulation(key);
+}
+
+/* ===================== SIMULATION ===================== */
+
+function startSimulation(key){
+  state.currentProf=key;
+  state.stageIndex=0;
+  state.stats={stress:20, energy:100, reputation:50, trust:50, experience:0};
+  state.path=[];
+  renderStage();
+  goTo("sim");
+}
+
+function renderArc(){
+  const prof=PROFESSIONS[state.currentProf];
+  const total=prof.stages.length;
+  const frac= total<=1 ? 0 : state.stageIndex/(total-1);
+  const path=document.getElementById("arcPath");
+  const len=path.getTotalLength();
+  const pt=path.getPointAtLength(len*frac);
+  const sun=document.getElementById("arcSun");
+  sun.setAttribute("cx", pt.x);
+  sun.setAttribute("cy", pt.y);
+  const dawn=[216,229,231], noon=[193,105,74], dusk=[92,107,79];
+  let col;
+  if(frac<0.5){ col=lerpColor(dawn,noon,frac/0.5); } else { col=lerpColor(noon,dusk,(frac-0.5)/0.5); }
+  sun.setAttribute("fill", `rgb(${col[0]},${col[1]},${col[2]})`);
+  document.getElementById("stageBadge").textContent = `Этап ${state.stageIndex+1} из ${total} · ${prof.role}`;
+}
+function lerpColor(a,b,t){return [Math.round(a[0]+(b[0]-a[0])*t), Math.round(a[1]+(b[1]-a[1])*t), Math.round(a[2]+(b[2]-a[2])*t)];}
+
+let taskProgress = {}; // resets per stage: tracks opened items / tone pick / rank order / match pairs / allocation
+let dragCtx = null; // active drag-and-drop context for the rank task
+
+function renderStage(){
+  if(taskProgress){
+    if(taskProgress.timerHandle) clearInterval(taskProgress.timerHandle);
+    if(taskProgress.timeoutHandle) clearTimeout(taskProgress.timeoutHandle);
+  }
+  cancelRankDrag();
+  const prof=PROFESSIONS[state.currentProf];
+  const stage=prof.stages[state.stageIndex];
+  taskProgress = {opened:new Set(), tone:null, order:null, matched:new Set(), matchLeftSel:null, allocValues:null, timerHandle:null, timeoutHandle:null, extraEffects:{}, extraText:""};
+  document.getElementById("simMain").style.display="block";
+  document.getElementById("consequencePanel").classList.remove("show");
+  document.getElementById("simTime").textContent = stage.time;
+  document.getElementById("simTitle").textContent = stage.title;
+  document.getElementById("simNarrative").textContent = stage.narrative;
+  document.getElementById("choiceHint").style.display="none";
+  document.getElementById("taskZone").innerHTML="";
+
+  renderWorkspace();
+  renderSimNarratorAvatar();
+  document.getElementById("narratorBubble").classList.remove("show");
+
+  if(stage.task && stage.task.type==="rank"){
+    document.getElementById("choiceList").innerHTML="";
+    renderRankTask(stage);
+  } else {
+    renderChoiceList(stage, !!(stage.task && stage.task.type!=="rank"));
+    if(stage.task && stage.task.type==="inspect") renderInspectTask(stage);
+    if(stage.task && stage.task.type==="tone") renderToneTask(stage);
+    if(stage.task && stage.task.type==="match") renderMatchTask(stage);
+    if(stage.task && stage.task.type==="allocate") renderAllocateTask(stage);
+  }
+  renderArc();
+}
+
+function renderChoiceList(stage, locked){
+  const letters=["А","Б","В","Г"];
+  const list=document.getElementById("choiceList");
+  list.innerHTML="";
+  stage.choices.forEach((c,i)=>{
+    const btn=document.createElement("button");
+    btn.className="choice-btn";
+    btn.innerHTML=`<span class="choice-letter">${letters[i]}</span><span>${c.label}</span>`;
+    btn.onclick=()=>chooseOption(stage,c);
+    if(locked){ btn.disabled=true; btn.style.opacity="0.45"; btn.style.pointerEvents="none"; }
+    list.appendChild(btn);
+  });
+  const hint=document.getElementById("choiceHint");
+  if(locked){
+    hint.style.display="block";
+    const hints={inspect:"Открой все материалы выше, чтобы решение стало доступно.", tone:"Выбери тон переписки, чтобы продолжить.", match:"Сопоставь все пары, чтобы продолжить.", allocate:"Распредели ровно 100%, чтобы продолжить."};
+    hint.textContent = hints[stage.task.type] || "Заверши задание выше, чтобы продолжить.";
+  }
+}
+
+function unlockChoices(){
+  document.querySelectorAll("#choiceList .choice-btn").forEach(b=>{b.disabled=false; b.style.opacity="1"; b.style.pointerEvents="auto";});
+  document.getElementById("choiceHint").style.display="none";
+}
+
+function applyEffects(effects){
+  Object.entries(effects||{}).forEach(([k,v])=>{
+    state.stats[k]=Math.max(0, Math.min(100,(state.stats[k]||0)+v));
+  });
+}
+
+/* ---- inspect task ---- */
+function renderInspectTask(stage){
+  const t=stage.task;
+  const zone=document.getElementById("taskZone");
+  const box=document.createElement("div");
+  box.className="task-box";
+  box.innerHTML=`<div class="task-label">${t.label}</div><div class="file-row" id="fileRow"></div>`;
+  zone.appendChild(box);
+  const row=box.querySelector("#fileRow");
+  t.items.forEach((item,i)=>{
+    const card=document.createElement("button");
+    card.className="file-card";
+    card.innerHTML=`<div class="fc-title"><span class="fc-icon">${item.icon}</span>${item.title}</div><div class="fc-body">${item.body}</div>`;
+    card.onclick=()=>{
+      card.classList.add("opened");
+      taskProgress.opened.add(i);
+      if(taskProgress.opened.size===t.items.length){
+        if(t.reward) applyEffects(t.reward);
+        unlockChoices();
+        showToast("Все материалы изучены — решение доступно");
+      }
+    };
+    row.appendChild(card);
+  });
+}
+
+/* ---- tone task ---- */
+function renderToneTask(stage){
+  const t=stage.task;
+  const zone=document.getElementById("taskZone");
+  const box=document.createElement("div");
+  box.className="task-box";
+  box.innerHTML=`<div class="task-label">${t.label}</div><div class="chip-picker" id="chipRow"></div>`;
+  zone.appendChild(box);
+  const row=box.querySelector("#chipRow");
+  t.options.forEach(opt=>{
+    const chip=document.createElement("button");
+    chip.className="chip-option";
+    chip.textContent=opt.label;
+    chip.onclick=()=>{
+      row.querySelectorAll(".chip-option").forEach(c=>c.classList.remove("picked"));
+      chip.classList.add("picked");
+      taskProgress.tone=opt;
+      taskProgress.extraEffects=Object.assign({}, opt.effects||{});
+      taskProgress.extraText=" "+opt.text;
+      unlockChoices();
+    };
+    row.appendChild(chip);
+  });
+}
+
+/* ---- match task ---- */
+function shuffleArr(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function renderMatchTask(stage){
+  const t=stage.task;
+  const zone=document.getElementById("taskZone");
+  const box=document.createElement("div");
+  box.className="task-box";
+  const rightShuffled=shuffleArr(t.right);
+  box.innerHTML=`
+    <div class="task-label">${t.label}</div>
+    <div class="match-columns">
+      <div>
+        <div class="match-col-title">Ситуация</div>
+        <div id="matchLeft"></div>
+      </div>
+      <div>
+        <div class="match-col-title">Куда направить</div>
+        <div id="matchRight"></div>
+      </div>
+    </div>
+    <div class="match-progress" id="matchProgress">Сопоставлено: 0 из ${t.left.length}</div>`;
+  zone.appendChild(box);
+  const leftCol=box.querySelector("#matchLeft");
+  const rightCol=box.querySelector("#matchRight");
+  t.left.forEach(item=>{
+    const b=document.createElement("button");
+    b.className="match-item"; b.dataset.id=item.id; b.textContent=item.label;
+    b.onclick=()=>{
+      if(taskProgress.matched.has(item.id)) return;
+      leftCol.querySelectorAll(".match-item").forEach(x=>x.classList.remove("selected"));
+      b.classList.add("selected");
+      taskProgress.matchLeftSel=item.id;
+    };
+    leftCol.appendChild(b);
+  });
+  rightShuffled.forEach(item=>{
+    const b=document.createElement("button");
+    b.className="match-item"; b.dataset.forId=item.forId; b.textContent=item.label;
+    b.onclick=()=>{
+      if(!taskProgress.matchLeftSel) return;
+      const leftId=taskProgress.matchLeftSel;
+      const leftBtn=leftCol.querySelector(`.match-item[data-id="${leftId}"]`);
+      if(item.forId===leftId){
+        b.classList.remove("wrong"); b.classList.add("correct");
+        leftBtn.classList.remove("selected"); leftBtn.classList.add("correct");
+        taskProgress.matched.add(leftId);
+        taskProgress.matchLeftSel=null;
+        box.querySelector("#matchProgress").textContent=`Сопоставлено: ${taskProgress.matched.size} из ${t.left.length}`;
+        if(taskProgress.matched.size===t.left.length){
+          if(t.onComplete){ applyEffects(t.onComplete.effects); taskProgress.extraText=" "+t.onComplete.text; }
+          unlockChoices();
+          showToast("Все пары сопоставлены — решение доступно");
+        }
+      } else {
+        b.classList.add("wrong");
+        setTimeout(()=>b.classList.remove("wrong"), 350);
+        if(t.onMistake) applyEffects(t.onMistake.effects);
+      }
+    };
+    rightCol.appendChild(b);
+  });
+}
+
+/* ---- allocate task ---- */
+function renderAllocateTask(stage){
+  const t=stage.task;
+  taskProgress.allocValues={};
+  const n=t.items.length;
+  const base=Math.floor(t.total/n);
+  t.items.forEach((it,i)=>{ taskProgress.allocValues[it.id] = i===n-1 ? t.total-base*(n-1) : base; });
+  const zone=document.getElementById("taskZone");
+  const box=document.createElement("div");
+  box.className="task-box";
+  box.innerHTML=`<div class="task-label">${t.label}</div><div id="allocRows"></div><div class="alloc-total" id="allocTotal"></div>`;
+  zone.appendChild(box);
+  const rowsWrap=box.querySelector("#allocRows");
+  t.items.forEach(it=>{
+    const row=document.createElement("div");
+    row.className="alloc-row";
+    row.innerHTML=`
+      <div class="alloc-top"><span>${it.label}</span><span id="val-${it.id}">${taskProgress.allocValues[it.id]}%</span></div>
+      <div class="alloc-desc">${it.desc}</div>
+      <input type="range" min="0" max="${t.total}" value="${taskProgress.allocValues[it.id]}" class="alloc-slider" id="slider-${it.id}">`;
+    rowsWrap.appendChild(row);
+  });
+  t.items.forEach(it=>{
+    const slider=box.querySelector(`#slider-${it.id}`);
+    slider.addEventListener("input", ()=>{
+      taskProgress.allocValues[it.id]=parseInt(slider.value);
+      box.querySelector(`#val-${it.id}`).textContent=taskProgress.allocValues[it.id]+"%";
+      updateAllocTotal(stage, box);
+    });
+  });
+  updateAllocTotal(stage, box);
+}
+function updateAllocTotal(stage, box){
+  const t=stage.task;
+  const sum=Object.values(taskProgress.allocValues).reduce((a,b)=>a+b,0);
+  const totalEl=box.querySelector("#allocTotal");
+  totalEl.textContent=`Распределено: ${sum} из ${t.total}%`;
+  if(sum===t.total){
+    totalEl.classList.add("ok");
+    if(!taskProgress.allocLocked){
+      taskProgress.allocLocked=true;
+      const eff={};
+      t.items.forEach(it=>{
+        const perPct=t.effectsPerPercent[it.id]||{};
+        Object.entries(perPct).forEach(([k,v])=>{ eff[k]=(eff[k]||0)+v*taskProgress.allocValues[it.id]; });
+      });
+      Object.keys(eff).forEach(k=>eff[k]=Math.round(eff[k]));
+      taskProgress.extraEffects=eff;
+      taskProgress.extraText=" "+t.resultText;
+      unlockChoices();
+    }
+  } else {
+    totalEl.classList.remove("ok");
+  }
+}
+
+/* ---- rank task (drag & drop) ---- */
+function renderRankTask(stage){
+  const t=stage.task;
+  const zone=document.getElementById("taskZone");
+  taskProgress.order = t.items.map(it=>it.id);
+  zone.innerHTML=`
+    <div class="task-box">
+      <div class="task-label">${t.label}</div>
+      <div class="drag-hint">Перетащи карточки мышью или пальцем, чтобы изменить порядок</div>
+      <div class="timer-wrap">
+        <div class="timer-top"><span>Осталось времени</span><span id="timerNum">${t.timeLimit}s</span></div>
+        <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+      </div>
+      <div class="rank-list" id="rankList"></div>
+      <button class="task-confirm-btn" id="confirmRankBtn">Подтвердить очередь</button>
+    </div>`;
+  drawRankList(t);
+  document.getElementById("confirmRankBtn").onclick=()=>confirmRank(stage, false);
+
+  const fill=document.getElementById("timerFill");
+  const numEl=document.getElementById("timerNum");
+  fill.style.width="100%";
+  requestAnimationFrame(()=>{
+    fill.classList.add("run");
+    fill.style.transitionDuration=t.timeLimit+"s";
+    fill.style.width="0%";
+  });
+  let remaining=t.timeLimit;
+  taskProgress.timerHandle=setInterval(()=>{
+    remaining--; if(remaining>=0) numEl.textContent=remaining+"s";
+  },1000);
+  taskProgress.timeoutHandle=setTimeout(()=>{confirmRank(stage, true);}, t.timeLimit*1000);
+}
+
+function drawRankList(t){
+  const list=document.getElementById("rankList");
+  if(!list) return;
+  list.innerHTML="";
+  taskProgress.order.forEach((id,i)=>{
+    const item=t.items.find(x=>x.id===id);
+    const row=document.createElement("div");
+    row.className="rank-item";
+    row.dataset.id=id;
+    row.innerHTML=`
+      <div class="rank-pos">${i+1}</div>
+      <div class="drag-handle">⠿⠿</div>
+      <div class="rank-info"><b>${item.label}</b><span>${item.desc}</span></div>`;
+    row.addEventListener("pointerdown", e=>startRankDrag(e,row,t));
+    list.appendChild(row);
+  });
+}
+
+function startRankDrag(e,row,t){
+  if(e.button !== undefined && e.button !== 0) return;
+  if(dragCtx) return;
+  e.preventDefault();
+  const list=document.getElementById("rankList");
+  const rect=row.getBoundingClientRect();
+  const placeholder=document.createElement("div");
+  placeholder.className="rank-placeholder";
+  placeholder.style.height=rect.height+"px";
+  row.parentNode.insertBefore(placeholder,row);
+  document.body.appendChild(row);
+  row.classList.add("dragging");
+  row.style.position="fixed";
+  row.style.left=rect.left+"px";
+  row.style.top=rect.top+"px";
+  row.style.width=rect.width+"px";
+  row.style.zIndex=999;
+  dragCtx={row, placeholder, list, t, offsetY:e.clientY-rect.top};
+  document.addEventListener("pointermove", onRankDragMove);
+  document.addEventListener("pointerup", onRankDragEnd);
+}
+
+function onRankDragMove(e){
+  if(!dragCtx) return;
+  const {row,list,placeholder}=dragCtx;
+  const listRect=list.getBoundingClientRect();
+  let top=e.clientY-dragCtx.offsetY;
+  const minTop=listRect.top-10, maxTop=listRect.bottom-row.offsetHeight+10;
+  top=Math.max(minTop, Math.min(maxTop, top));
+  row.style.top=top+"px";
+  row.style.left=listRect.left+"px";
+  row.style.width=listRect.width+"px";
+  const siblings=[...list.querySelectorAll(".rank-item")];
+  const dragCenter=top+row.offsetHeight/2;
+  let placed=false;
+  for(const sib of siblings){
+    const sRect=sib.getBoundingClientRect();
+    const sCenter=sRect.top+sRect.height/2;
+    if(dragCenter < sCenter){
+      list.insertBefore(placeholder, sib);
+      placed=true;
+      break;
+    }
+  }
+  if(!placed) list.appendChild(placeholder);
+}
+
+function onRankDragEnd(){
+  if(!dragCtx) return;
+  const {row,placeholder,list,t}=dragCtx;
+  const items=[...list.children];
+  const newOrder=items.map(el=> el===placeholder ? row.dataset.id : el.dataset.id);
+  placeholder.parentNode.insertBefore(row, placeholder);
+  placeholder.remove();
+  row.classList.remove("dragging");
+  row.style.position=""; row.style.left=""; row.style.top=""; row.style.width=""; row.style.zIndex="";
+  taskProgress.order=newOrder;
+  document.removeEventListener("pointermove", onRankDragMove);
+  document.removeEventListener("pointerup", onRankDragEnd);
+  dragCtx=null;
+  drawRankList(t);
+}
+
+function cancelRankDrag(){
+  if(!dragCtx) return;
+  document.removeEventListener("pointermove", onRankDragMove);
+  document.removeEventListener("pointerup", onRankDragEnd);
+  if(dragCtx.placeholder && dragCtx.placeholder.parentNode) dragCtx.placeholder.remove();
+  if(dragCtx.row && dragCtx.row.parentNode===document.body) dragCtx.row.remove();
+  dragCtx=null;
+}
+
+function confirmRank(stage, timedOut){
+  clearInterval(taskProgress.timerHandle);
+  clearTimeout(taskProgress.timeoutHandle);
+  cancelRankDrag();
+  const t=stage.task;
+  const ideal=t.idealOrder;
+  let diff=0;
+  taskProgress.order.forEach((id,i)=>{ diff += Math.abs(ideal.indexOf(id)-i); });
+  const maxDiff = ideal.length===4 ? 8 : ideal.length*ideal.length/2;
+  const score = Math.max(0, 1 - diff/maxDiff);
+  const effects={
+    trust: Math.round(score*15),
+    reputation: Math.round(score*12)-4,
+    experience: 12,
+    stress: Math.round((1-score)*20) + (timedOut?5:0)
+  };
+  applyEffects(effects);
+
+  const first=t.items.find(x=>x.id===taskProgress.order[0]);
+  const last=t.items.find(x=>x.id===taskProgress.order[taskProgress.order.length-1]);
+  let tier = score>=0.75 ? "high" : score>=0.4 ? "mid" : "low";
+  let text = t.resultText[tier] + ` Первым ты осмотрел «${first.label}», последним — «${last.label}».`;
+  if(timedOut) text = "Время вышло, и очередь пришлось подтвердить как есть. " + text;
+
+  const choiceLabel = `Порядок: ` + taskProgress.order.map(id=>t.items.find(x=>x.id===id).label.split(",")[0]).join(" → ");
+  state.path.push({stage:stage.title, time:stage.time, choice:choiceLabel, consequence:text});
+
+  document.getElementById("simMain").style.display="none";
+  const panel=document.getElementById("consequencePanel");
+  document.getElementById("conseqText").textContent=text;
+  panel.classList.add("show");
+  document.getElementById("continueBtn").onclick=nextStage;
+}
+
+/* ---- workspace panel ---- */
+function toggleWorkspace(){ document.getElementById("workspacePanel").classList.toggle("open"); }
+function renderWorkspace(){
+  const prof=PROFESSIONS[state.currentProf];
+  const msgs=prof.workspace||[];
+  document.getElementById("wsMessages").innerHTML = msgs.map(m=>`<div class="ws-msg"><b>${m.icon} ${m.from}</b><span>${m.text}</span></div>`).join("") || `<div class="ws-msg"><span>Пока новых сообщений нет.</span></div>`;
+  document.getElementById("workspacePanel").classList.remove("open");
+}
+
+function chooseOption(stage, choice){
+  const effects = Object.assign({}, choice.effects||{});
+  Object.entries(taskProgress.extraEffects||{}).forEach(([k,v])=>{ effects[k]=(effects[k]||0)+v; });
+  const extraText = taskProgress.extraText || "";
+  applyEffects(effects);
+  const fullConsequence = choice.consequence + extraText;
+  state.path.push({stage:stage.title, time:stage.time, choice:choice.label, consequence:fullConsequence});
+  document.getElementById("simMain").style.display="none";
+  const panel=document.getElementById("consequencePanel");
+  document.getElementById("conseqText").textContent=fullConsequence;
+  panel.classList.add("show");
+  document.getElementById("continueBtn").onclick=nextStage;
+}
+
+function nextStage(){
+  const prof=PROFESSIONS[state.currentProf];
+  state.stageIndex++;
+  if(state.stageIndex>=prof.stages.length){
+    renderAnalytics();
+    goTo("analytics");
+  } else {
+    renderStage();
+  }
+}
+
+/* ===================== ANALYTICS ===================== */
+
+function renderAnalytics(){
+  const prof=PROFESSIONS[state.currentProf];
+  document.getElementById("analyticsTitle").textContent = `${state.name}, вот твой день в роли «${prof.role}»`;
+  renderAnalyticsNarrator();
+
+  const tags=FEELING_RULES.filter(r=>r.test(state.stats)).slice(0,5).map(r=>r.text);
+  if(tags.length===0) tags.push("день прошёл ровно, без резких перепадов");
+  const tagWrap=document.getElementById("feelTags");
+  tagWrap.innerHTML = tags.map(t=>`<div class="feel-tag">${t}</div>`).join("");
+
+  const labels={stress:["Стресс","var(--terracotta)"], energy:["Энергия","var(--sage)"], reputation:["Репутация","var(--sky-deep)"], trust:["Доверие людей","var(--sage-deep)"], experience:["Полученный опыт","var(--terracotta-deep)"]};
+  const rows=document.getElementById("statRows");
+  rows.innerHTML="";
+  Object.entries(labels).forEach(([k,[label,color]])=>{
+    const v=Math.round(state.stats[k]||0);
+    rows.innerHTML+=`<div class="stat-row">
+      <div class="stat-row-top"><span>${label}</span><span class="mono">${v}/100</span></div>
+      <div class="stat-track"><div class="stat-fill" style="width:0%; background:${color};" data-w="${v}"></div></div>
+    </div>`;
+  });
+  setTimeout(()=>{document.querySelectorAll(".stat-fill").forEach(el=>{el.style.width=el.dataset.w+"%";});},80);
+
+  const tl=document.getElementById("tlList");
+  tl.innerHTML = state.path.map(p=>`<div class="tl-item"><b>${p.time} · ${p.stage}</b><span>Ты выбрал(а): «${p.choice}»</span></div>`).join("");
+
+  document.querySelectorAll(".feedback-btn").forEach(b=>{
+    b.classList.remove("chosen");
+    b.onclick=()=>{document.querySelectorAll(".feedback-btn").forEach(x=>x.classList.remove("chosen")); b.classList.add("chosen"); showToast("Спасибо, это поможет точнее подбирать профессии");};
+  });
+
+  document.getElementById("toCardBtn").onclick=()=>{renderCard(state.currentProf); goTo("card");};
+}
+
+/* ===================== CAREER CARD ===================== */
+
+function renderCard(key){
+  const p=PROFESSIONS[key];
+  const c=p.card;
+  document.getElementById("cardTitle").textContent=p.role;
+  document.getElementById("cardSubtitle").textContent=c.subtitle;
+  renderCardNarrator();
+  const grid=document.getElementById("cardGrid");
+  grid.innerHTML=`
+    <div class="info-card span2">
+      <h4>Зарплата по уровням</h4>
+      <div class="big">${c.salaryAvg}</div>
+      <p style="margin-bottom:14px;">Примерный диапазон на рынке*</p>
+      <div class="salary-bars">
+        ${c.salaryBars.map(b=>`<div class="sal-bar"><div class="sal-fill" style="height:${b.v}%;"></div><div class="sal-label">${b.l}</div></div>`).join("")}
+      </div>
+    </div>
+    <div class="info-card">
+      <h4>Востребованность</h4>
+      <div class="big">${c.demand}</div>
+      <p>${c.market}</p>
+    </div>
+    <div class="info-card">
+      <h4>Риск автоматизации ИИ</h4>
+      <p style="font-size:15.5px; color:var(--ink);">${c.aiRisk}</p>
+    </div>
+    <div class="info-card">
+      <h4>Удалённая работа</h4>
+      <p style="font-size:15.5px; color:var(--ink);">${c.remote}</p>
+    </div>
+    <div class="info-card">
+      <h4>Образование</h4>
+      <p style="font-size:15.5px; color:var(--ink); margin-bottom:6px;">${c.education}</p>
+      <p class="mono" style="color:var(--ink-faint); font-size:12.5px;">${c.studyYears}</p>
+    </div>
+    <div class="info-card span2">
+      <h4>Hard skills</h4>
+      <div class="chip-row">${c.hard.map(s=>`<span class="chip">${s}</span>`).join("")}</div>
+      <h4 style="margin-top:20px;">Soft skills</h4>
+      <div class="chip-row">${c.soft.map(s=>`<span class="chip">${s}</span>`).join("")}</div>
+    </div>
+    <div class="info-card">
+      <h4>Университеты в стране</h4>
+      <p>${c.unis.join(" · ")}</p>
+    </div>
+    <div class="info-card">
+      <h4>Университеты за рубежом</h4>
+      <p>${c.unisForeign.join(" · ")}</p>
+    </div>
+    <div class="info-card">
+      <h4>Онлайн-курсы</h4>
+      <p>${c.courses.join(" · ")}</p>
+    </div>
+    <div class="info-card">
+      <h4>Стажировки</h4>
+      <p>${c.internships.join(" · ")}</p>
+    </div>
+    <div class="info-card">
+      <h4>Международные программы</h4>
+      <p>${c.programs.join(" · ")}</p>
+    </div>
+    <div class="info-card">
+      <h4>Компании</h4>
+      <p>${c.companies.join(" · ")}</p>
+    </div>
+    <div class="info-card span2">
+      <h4>Карьерный рост</h4>
+      <p style="font-size:15.5px; color:var(--ink);">${c.growth}</p>
+    </div>
+    <div class="info-card span2">
+      <h4>Плюсы и минусы</h4>
+      <div class="pros-cons">
+        <div class="pc-col pros"><h5>Плюсы</h5><ul>${c.pros.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+        <div class="pc-col cons"><h5>Минусы</h5><ul>${c.cons.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+      </div>
+    </div>
+    <div class="info-card span2">
+      <h4>Связанные профессии</h4>
+      <div class="chip-row">${c.related.map(s=>`<span class="chip">${s}</span>`).join("")}</div>
+    </div>
+    <div class="info-card" style="display:flex; align-items:center; justify-content:center;">
+      <div class="card-cta">
+        <button class="btn-primary" onclick="goTo('city')">Исследовать другую профессию</button>
+        <p class="mono" style="margin-top:14px; font-size:11px; color:var(--ink-faint);">*ориентировочные данные для демо</p>
+      </div>
+    </div>
+  `;
+}
+
+/* ===================== TOAST ===================== */
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"), 2600);
+}
+
+/* ===================== INIT ===================== */
+initCharSelectAvatars();
+</script>
+</body>
+</html>
